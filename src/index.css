@@ -1,0 +1,14 @@
+:root {
+  --sage: #7A9A7E;
+  --blush: #E8A0B4;
+  --cream: #FAF6EE;
+  --oak: #D9CBB5;
+  --text: #1A1A1A;
+}
+
+body {
+  margin: 0;
+  background-color: var(--cream);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
