@@ -5,7 +5,7 @@ function App() {
   return (
     <div>
       <h1 className="logo">HomeShift</h1>
-      <RoomCanvas width={12} length={10} />
+      <RoomCanvas width={129} length={169} />
     </div>
   )
 }
