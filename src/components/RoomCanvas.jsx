@@ -14,6 +14,7 @@ function RoomCanvas({ width, length }) {
     { id: "door", type: "door", wall: 4, start: 2, width: 34 },
     { id: "closet2", type: "closet", wall: 4, start: 60, width: 51.4 },
   ]);
+  const [dragId, setDragId] = useState(null);
 
   // Walk around the room clockwise (in inches), starting top-left
   const corners = [
@@ -43,8 +44,30 @@ function RoomCanvas({ width, length }) {
     closet: "var(--blush)",
   };
 
+  const handleMove = (e) => {
+    if (!dragId) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const mouse = (e.clientY - box.top - PAD) / SCALE;
+    setItems(
+      items.map((item) => {
+        if (item.id !== dragId) return item;
+        const start = Math.max(
+          0,
+          Math.min(length - item.width, mouse - item.width / 2),
+        );
+        return { ...item, start };
+      }),
+    );
+  };
+
   return (
-    <svg width={px(width) + PAD} height={px(length) + PAD}>
+    <svg
+      width={px(width) + PAD}
+      height={px(length) + PAD}
+      onPointerMove={handleMove}
+      onPointerUp={() => setDragId(null)}
+      onPointerLeave={() => setDragId(null)}
+    >
       <polygon
         points={points}
         fill="white"
@@ -68,6 +91,8 @@ function RoomCanvas({ width, length }) {
           {...lineFor(item)}
           stroke={colors[item.type]}
           strokeWidth={6}
+          onPointerDown={() => setDragId(item.id)}
+          style={{ cursor: "grab" }}
         />
       ))}
 
