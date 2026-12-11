@@ -38,6 +38,9 @@ function RoomCanvas({ width, length }) {
     };
   };
 
+  const wallRange = (wall) =>
+    wall === 2 ? { min: -closet1.depth, max: length } : { min: 0, max: length };
+
   const colors = {
     window: "var(--blue)",
     door: "var(--sage)",
@@ -51,14 +54,44 @@ function RoomCanvas({ width, length }) {
     setItems(
       items.map((item) => {
         if (item.id !== dragId) return item;
+        const { edgeBefore, edgeAfter } = edgesFor(item);
         const start = Math.max(
-          0,
-          Math.min(length - item.width, mouse - item.width / 2),
+          edgeBefore,
+          Math.min(edgeAfter - item.width, mouse - item.width / 2),
         );
         return { ...item, start };
       }),
     );
   };
+
+  const edgesFor = (item) => {
+    const range = wallRange(item.wall);
+    const end = item.start + item.width;
+    const others = items.filter(
+      (n) => n.wall === item.wall && n.id !== item.id,
+    );
+    const before = others.filter((n) => n.start + n.width <= item.start);
+    const after = others.filter((n) => n.start >= end);
+    return {
+      edgeBefore: Math.max(range.min, ...before.map((n) => n.start + n.width)),
+      edgeAfter: Math.min(range.max, ...after.map((n) => n.start)),
+    };
+  };
+
+  const dragged = items.find((item) => item.id === dragId);
+
+  let gapBefore = null;
+  let gapAfter = null;
+
+  if (dragged) {
+    const { edgeBefore, edgeAfter } = edgesFor(dragged);
+    gapBefore = dragged.start - edgeBefore;
+    gapAfter = edgeAfter - (dragged.start + dragged.width);
+  }
+
+  const labelX = dragged
+    ? lineFor(dragged).x1 + (dragged.wall === 2 ? -45 : 8)
+    : 0;
 
   return (
     <svg
@@ -95,6 +128,17 @@ function RoomCanvas({ width, length }) {
           style={{ cursor: "grab" }}
         />
       ))}
+
+      {dragged && (
+        <g fontSize={12} fill="var(--text)">
+          <text x={labelX} y={px(dragged.start) - 6}>
+            ↑ {gapBefore.toFixed(1)}"
+          </text>
+          <text x={labelX} y={px(dragged.start + dragged.width) + 16}>
+            ↓ {gapAfter.toFixed(1)}"
+          </text>
+        </g>
+      )}
 
       <text x={px(0)} y={px(length) + 20} fontSize={12}>
         {width}" × {length}"
