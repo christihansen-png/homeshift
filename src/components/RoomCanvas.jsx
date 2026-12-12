@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { myFurniture } from "../data/myFurniture.js";
 
 const SCALE = 3; // 1 inch = 3 pixels
 const PAD = 60; // space around the room
 
 // Turns inches into pixels on the screen
 const px = (inches) => PAD + inches * SCALE;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 function RoomCanvas({ width, length }) {
   const closet1 = { start: width - 42.4, width: 42.4, depth: 12 };
@@ -14,7 +16,9 @@ function RoomCanvas({ width, length }) {
     { id: "door", type: "door", wall: 4, start: 2, width: 34 },
     { id: "closet2", type: "closet", wall: 4, start: 60, width: 51.4 },
   ]);
+  const [furniture, setFurniture] = useState(myFurniture);
   const [dragId, setDragId] = useState(null);
+  const [grab, setGrab] = useState({ x: 0, y: 0 });
 
   // Walk around the room clockwise (in inches), starting top-left
   const corners = [
@@ -41,6 +45,37 @@ function RoomCanvas({ width, length }) {
   const wallRange = (wall) =>
     wall === 2 ? { min: -closet1.depth, max: length } : { min: 0, max: length };
 
+  const turnedShape = (f) => {
+    let pts = [
+      [0, 0],
+      [f.width, 0],
+      [f.width, f.depth],
+      [f.depth, f.depth],
+      [f.depth, f.length],
+      [0, f.length],
+    ];
+    let w = f.width;
+    let h = f.length;
+    for (let i = 0; i < f.turns; i++) {
+      pts = pts.map(([x, y]) => [h - y, x]);
+      [w, h] = [h, w];
+    }
+    return { pts, w, h };
+  };
+
+  const deskPoints = (f) =>
+    turnedShape(f)
+      .pts.map(([x, y]) => `${px(f.x + x)},${px(f.y + y)}`)
+      .join(" ");
+
+  const toInches = (e, svg) => {
+    const box = svg.getBoundingClientRect();
+    return {
+      x: (e.clientX - box.left - PAD) / SCALE,
+      y: (e.clientY - box.top - PAD) / SCALE,
+    };
+  };
+
   const colors = {
     window: "var(--blue)",
     door: "var(--sage)",
@@ -51,6 +86,7 @@ function RoomCanvas({ width, length }) {
     if (!dragId) return;
     const box = e.currentTarget.getBoundingClientRect();
     const mouse = (e.clientY - box.top - PAD) / SCALE;
+    const mouseX = (e.clientX - box.left - PAD) / SCALE;
     setItems(
       items.map((item) => {
         if (item.id !== dragId) return item;
@@ -60,6 +96,17 @@ function RoomCanvas({ width, length }) {
           Math.min(edgeAfter - item.width, mouse - item.width / 2),
         );
         return { ...item, start };
+      }),
+    );
+    setFurniture(
+      furniture.map((f) => {
+        if (f.id !== dragId) return f;
+        const { w, h } = turnedShape(f);
+        return {
+          ...f,
+          x: clamp(mouseX - grab.x, 0, width - w),
+          y: clamp(mouse - grab.y, 0, length - h),
+        };
       }),
     );
   };
@@ -79,6 +126,9 @@ function RoomCanvas({ width, length }) {
   };
 
   const dragged = items.find((item) => item.id === dragId);
+
+  const desk = furniture.find((f) => f.id === dragId);
+  const deskSize = desk ? turnedShape(desk) : null;
 
   let gapBefore = null;
   let gapAfter = null;
@@ -125,7 +175,30 @@ function RoomCanvas({ width, length }) {
           stroke={colors[item.type]}
           strokeWidth={6}
           onPointerDown={() => setDragId(item.id)}
-          style={{ cursor: "grab" }}
+          style={{ cursor: dragId === item.id ? "grabbing" : "grab" }}
+        />
+      ))}
+
+      {furniture.map((f) => (
+        <polygon
+          key={f.id}
+          points={deskPoints(f)}
+          fill="var(--oak)"
+          stroke="var(--text)"
+          strokeWidth={2}
+          style={{ cursor: dragId === f.id ? "grabbing" : "grab" }}
+          onPointerDown={(e) => {
+            const m = toInches(e, e.currentTarget.ownerSVGElement);
+            setGrab({ x: m.x - f.x, y: m.y - f.y });
+            setDragId(f.id);
+          }}
+          onDoubleClick={() =>
+            setFurniture(
+              furniture.map((p) =>
+                p.id === f.id ? { ...p, turns: (p.turns + 1) % 4 } : p,
+              ),
+            )
+          }
         />
       ))}
 
@@ -136,6 +209,28 @@ function RoomCanvas({ width, length }) {
           </text>
           <text x={labelX} y={px(dragged.start + dragged.width) + 16}>
             ↓ {gapAfter.toFixed(1)}"
+          </text>
+        </g>
+      )}
+      {desk && (
+        <g fontSize={12} fill="var(--text)" textAnchor="middle">
+          <text x={px(desk.x / 2)} y={px(desk.y + deskSize.h / 2)}>
+            ← {desk.x.toFixed(1)}"
+          </text>
+          <text
+            x={px((desk.x + deskSize.w + width) / 2)}
+            y={px(desk.y + deskSize.h / 2)}
+          >
+            {(width - desk.x - deskSize.w).toFixed(1)}" →
+          </text>
+          <text x={px(desk.x + deskSize.w / 2)} y={px(desk.y / 2)}>
+            ↑ {desk.y.toFixed(1)}"
+          </text>
+          <text
+            x={px(desk.x + deskSize.w / 2)}
+            y={px((desk.y + deskSize.h + length) / 2)}
+          >
+            ↓ {(length - desk.y - deskSize.h).toFixed(1)}"
           </text>
         </g>
       )}
