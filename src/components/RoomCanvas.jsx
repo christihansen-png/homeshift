@@ -46,14 +46,17 @@ function RoomCanvas({ width, length }) {
     wall === 2 ? { min: -closet1.depth, max: length } : { min: 0, max: length };
 
   const turnedShape = (f) => {
-    let pts = [
+    let pts =
+  f.shape === "L"
+    ? [
       [0, 0],
       [f.width, 0],
       [f.width, f.depth],
       [f.depth, f.depth],
       [f.depth, f.length],
       [0, f.length],
-    ];
+    ]
+    : [[0, 0], [f.width, 0], [f.width, f.length], [0, f.length]];
     let w = f.width;
     let h = f.length;
     for (let i = 0; i < f.turns; i++) {
