@@ -1,4 +1,5 @@
 import { bedSizes } from "../data/bedSizes.js";
+import { catalog } from "../data/catalog.js";
 
 function FurniturePanel({
   furniture,
@@ -6,12 +7,21 @@ function FurniturePanel({
   onSelect,
   onPickBedSize,
   onUpdate,
+  onAdd, onRemove,
 }) {
   const selected = furniture.find((f) => f.id === selectedId);
 
   return (
     <aside>
       <h2>Furniture</h2>
+      <select value="" onChange={(e) => onAdd(e.target.value)}>
+        <option value="">+ Add furniture</option>
+        {Object.entries(catalog).map(([key, item]) => (
+          <option key={key} value={key}>
+            {item.label}
+          </option>
+        ))}
+      </select>
       <ul>
         {furniture.map((f) => (
           <li
@@ -22,10 +32,15 @@ function FurniturePanel({
               fontWeight: f.id === selectedId ? "bold" : "normal",
             }}
           >
-            {f.type}
+            {catalog[f.type].label}
           </li>
         ))}
       </ul>
+      {selected && (
+        <button onClick={() => onRemove(selected.id)}>
+          Remove {catalog[selected.type].label}
+        </button>
+      )}
       {selected?.type === "bed" && (
         <label>
           Size:{" "}
@@ -53,12 +68,20 @@ function FurniturePanel({
           </select>
         </label>
       )}
-      {selected?.type === "desk" &&
+      {selected &&
+        selected.type !== "bed" &&
         ["width", "length", ...(selected.shape === "L" ? ["depth"] : [])].map(
           (field) => (
             <label key={field} style={{ display: "block" }}>
-              {field}:{" "} 
-                <input type="number" defaultValue={selected[field]} onChange={(e) => e.target.value !== "" && onUpdate(selected.id, { [field]:Number(e.target.value) })} />
+              {field}:{" "}
+              <input
+                type="number"
+                defaultValue={selected[field]}
+                onChange={(e) =>
+                  e.target.value !== "" &&
+                  onUpdate(selected.id, { [field]: Number(e.target.value) })
+                }
+              />
             </label>
           ),
         )}

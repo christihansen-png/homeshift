@@ -2,6 +2,7 @@ import { useState } from "react";
 import { myFurniture } from "../data/myFurniture.js";
 import { bedSizes } from "../data/bedSizes.js";
 import FurniturePanel from "../components/FurniturePanel.jsx";
+import { catalog } from "../data/catalog";
 
 const SCALE = 3; // 1 inch = 3 pixels
 const PAD = 60; // space around the room
@@ -93,12 +94,6 @@ function RoomCanvas({ width, length }) {
     closet: "var(--blush)",
   };
 
-  const furnitureColors = {
-  desk: "var(--oak)",
-  bed: "var(--lavender)",
-  dresser: "var(--clay-rose)",
-};
-
   const handleMove = (e) => {
     if (!dragId) return;
     const box = e.currentTarget.getBoundingClientRect();
@@ -183,6 +178,20 @@ function RoomCanvas({ width, length }) {
     );
   };
 
+  const addPiece = (type) => {
+    const id = `${type}-${Date.now()}`;
+    setFurniture([
+      ...furniture,
+      { ...catalog[type], id, type, x: 10, y: 10, turns: 0 },
+    ]);
+    setSelectedId(id);
+  };
+
+  const removePiece = (id) => {
+  setFurniture(furniture.filter((f) => f.id !== id));
+  setSelectedId(null);
+};
+
   let gapBefore = null;
   let gapAfter = null;
 
@@ -238,14 +247,15 @@ function RoomCanvas({ width, length }) {
             <polygon
               key={f.id}
               points={deskPoints(f)}
-              fill={furnitureColors[f.type]}
+              fill={catalog[f.type].color}
               stroke={f.id === selectedId ? "var(--sage)" : "var(--text)"}
               strokeWidth={f.id === selectedId ? 4 : 2}
               style={{ cursor: dragId === f.id ? "grabbing" : "grab" }}
               onPointerDown={(e) => {
                 const m = toInches(e, e.currentTarget.ownerSVGElement);
                 setGrab({ x: m.x - f.x, y: m.y - f.y });
-                setDragId(f.id); setSelectedId(f.id);
+                setDragId(f.id);
+                setSelectedId(f.id);
               }}
               onDoubleClick={() =>
                 setFurniture(
@@ -299,7 +309,7 @@ function RoomCanvas({ width, length }) {
           selectedId={selectedId}
           onSelect={setSelectedId}
           onPickBedSize={pickBedSize}
-          onUpdate={updatePiece}
+          onUpdate={updatePiece} onAdd={addPiece} onRemove={removePiece}
         />
       </div>
     </>
