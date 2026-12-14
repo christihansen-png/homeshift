@@ -1,10 +1,19 @@
 :root {
-  --sage: #7A9A7E;
-  --blush: #E8A0B4;
-  --cream: #FAF6EE;
-  --oak: #D9CBB5;
-  --text: #1A1A1A;
-  --blue: #A9C4E2;
+  --sage: #7a9a7e;
+  --blush: #e8a0b4;
+  --cream: #faf6ee;
+  --oak: #d9cbb5;
+  --text: #1a1a1a;
+  --blue: #a9c4e2;
+  --linen: #e9dfcf;
+  --soft-sage: #c8d5c2;
+  --eucalyptus: #b5c7b0;
+  --pale-blush: #f3d3dd;
+  --clay-rose: #e8c4b8;
+  --mist: #d3e1f0;
+  --lavender: #c9c3da;
+  --sand: #e8d9a8;
+  --walnut: #bfae98;
 }
 
 body {

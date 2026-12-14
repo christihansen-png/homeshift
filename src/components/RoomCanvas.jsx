@@ -93,6 +93,12 @@ function RoomCanvas({ width, length }) {
     closet: "var(--blush)",
   };
 
+  const furnitureColors = {
+  desk: "var(--oak)",
+  bed: "var(--lavender)",
+  dresser: "var(--clay-rose)",
+};
+
   const handleMove = (e) => {
     if (!dragId) return;
     const box = e.currentTarget.getBoundingClientRect();
@@ -232,7 +238,7 @@ function RoomCanvas({ width, length }) {
             <polygon
               key={f.id}
               points={deskPoints(f)}
-              fill="var(--oak)"
+              fill={furnitureColors[f.type]}
               stroke={f.id === selectedId ? "var(--sage)" : "var(--text)"}
               strokeWidth={f.id === selectedId ? 4 : 2}
               style={{ cursor: dragId === f.id ? "grabbing" : "grab" }}
