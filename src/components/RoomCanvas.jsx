@@ -163,19 +163,19 @@ function RoomCanvas({ width, length }) {
   };
 
   const updatePiece = (id, changes) => {
-  setFurniture(
-    furniture.map((f) => {
-      if (f.id !== id) return f;
-      const updated = { ...f, ...changes };
-      const { w, h } = turnedShape(updated);
-      return {
-        ...updated,
-        x: clamp(updated.x, 0, width - w),
-        y: clamp(updated.y, 0, length - h),
-      };
-    }),
-  );
-};
+    setFurniture(
+      furniture.map((f) => {
+        if (f.id !== id) return f;
+        const updated = { ...f, ...changes };
+        const { w, h } = turnedShape(updated);
+        return {
+          ...updated,
+          x: clamp(updated.x, 0, width - w),
+          y: clamp(updated.y, 0, length - h),
+        };
+      }),
+    );
+  };
 
   let gapBefore = null;
   let gapAfter = null;
@@ -233,13 +233,13 @@ function RoomCanvas({ width, length }) {
               key={f.id}
               points={deskPoints(f)}
               fill="var(--oak)"
-              stroke="var(--text)"
-              strokeWidth={2}
+              stroke={f.id === selectedId ? "var(--sage)" : "var(--text)"}
+              strokeWidth={f.id === selectedId ? 4 : 2}
               style={{ cursor: dragId === f.id ? "grabbing" : "grab" }}
               onPointerDown={(e) => {
                 const m = toInches(e, e.currentTarget.ownerSVGElement);
                 setGrab({ x: m.x - f.x, y: m.y - f.y });
-                setDragId(f.id);
+                setDragId(f.id); setSelectedId(f.id);
               }}
               onDoubleClick={() =>
                 setFurniture(
@@ -288,7 +288,13 @@ function RoomCanvas({ width, length }) {
             {width}" × {length}"
           </text>
         </svg>
-        <FurniturePanel furniture={furniture} selectedId={selectedId} onSelect={setSelectedId} onPickBedSize={pickBedSize} onUpdate={updatePiece} />
+        <FurniturePanel
+          furniture={furniture}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onPickBedSize={pickBedSize}
+          onUpdate={updatePiece}
+        />
       </div>
     </>
   );
