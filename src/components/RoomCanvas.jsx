@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { myFurniture } from "../data/myFurniture.js";
 import { bedSizes } from "../data/bedSizes.js";
 import FurniturePanel from "../components/FurniturePanel.jsx";
@@ -13,13 +13,21 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 function RoomCanvas({ width, length }) {
   const closet1 = { start: width - 42.4, width: 42.4, depth: 12 };
-  const [items, setItems] = useState([
-    { id: "window1", type: "window", wall: 2, start: 20, width: 35.4 },
-    { id: "window2", type: "window", wall: 2, start: 90, width: 35.4 },
-    { id: "door", type: "door", wall: 4, start: 2, width: 34 },
-    { id: "closet2", type: "closet", wall: 4, start: 60, width: 51.4 },
-  ]);
-  const [furniture, setFurniture] = useState(myFurniture);
+  const [items, setItems] = useState(() => {
+    const saved = localStorage.getItem("homeshift-items");
+    return saved
+      ? JSON.parse(saved)
+      : [
+          { id: "window1", type: "window", wall: 2, start: 20, width: 35.4 },
+          { id: "window2", type: "window", wall: 2, start: 90, width: 35.4 },
+          { id: "door", type: "door", wall: 4, start: 2, width: 34 },
+          { id: "closet2", type: "closet", wall: 4, start: 60, width: 51.4 },
+        ];
+  });
+  const [furniture, setFurniture] = useState(() => {
+    const saved = localStorage.getItem("homeshift-furniture");
+    return saved ? JSON.parse(saved) : myFurniture;
+  });
   const [dragId, setDragId] = useState(null);
   const [grab, setGrab] = useState({ x: 0, y: 0 });
   const [selectedId, setSelectedId] = useState(null);
@@ -188,9 +196,17 @@ function RoomCanvas({ width, length }) {
   };
 
   const removePiece = (id) => {
-  setFurniture(furniture.filter((f) => f.id !== id));
-  setSelectedId(null);
-};
+    setFurniture(furniture.filter((f) => f.id !== id));
+    setSelectedId(null);
+  };
+
+  useEffect(() => {
+    localStorage.setItem("homeshift-furniture", JSON.stringify(furniture));
+  }, [furniture]);
+
+  useEffect(() => {
+    localStorage.setItem("homeshift-items", JSON.stringify(items));
+  }, [items]);
 
   let gapBefore = null;
   let gapAfter = null;
@@ -309,7 +325,9 @@ function RoomCanvas({ width, length }) {
           selectedId={selectedId}
           onSelect={setSelectedId}
           onPickBedSize={pickBedSize}
-          onUpdate={updatePiece} onAdd={addPiece} onRemove={removePiece}
+          onUpdate={updatePiece}
+          onAdd={addPiece}
+          onRemove={removePiece}
         />
       </div>
     </>
