@@ -1,6 +1,12 @@
 import { bedSizes } from "../data/bedSizes.js";
 
-function FurniturePanel({ furniture, selectedId, onSelect, onPickBedSize }) {
+function FurniturePanel({
+  furniture,
+  selectedId,
+  onSelect,
+  onPickBedSize,
+  onUpdate,
+}) {
   const selected = furniture.find((f) => f.id === selectedId);
 
   return (
@@ -35,6 +41,27 @@ function FurniturePanel({ furniture, selectedId, onSelect, onPickBedSize }) {
           </select>
         </label>
       )}
+      {selected?.type === "desk" && (
+        <label>
+          Shape:{" "}
+          <select
+            value={selected.shape}
+            onChange={(e) => onUpdate(selected.id, { shape: e.target.value })}
+          >
+            <option value="L">L-shaped</option>
+            <option value="rect">Straight</option>
+          </select>
+        </label>
+      )}
+      {selected?.type === "desk" &&
+        ["width", "length", ...(selected.shape === "L" ? ["depth"] : [])].map(
+          (field) => (
+            <label key={field} style={{ display: "block" }}>
+              {field}:{" "} 
+                <input type="number" defaultValue={selected[field]} onChange={(e) => e.target.value !== "" && onUpdate(selected.id, { [field]:Number(e.target.value) })} />
+            </label>
+          ),
+        )}
     </aside>
   );
 }

@@ -162,6 +162,21 @@ function RoomCanvas({ width, length }) {
     );
   };
 
+  const updatePiece = (id, changes) => {
+  setFurniture(
+    furniture.map((f) => {
+      if (f.id !== id) return f;
+      const updated = { ...f, ...changes };
+      const { w, h } = turnedShape(updated);
+      return {
+        ...updated,
+        x: clamp(updated.x, 0, width - w),
+        y: clamp(updated.y, 0, length - h),
+      };
+    }),
+  );
+};
+
   let gapBefore = null;
   let gapAfter = null;
 
@@ -273,7 +288,7 @@ function RoomCanvas({ width, length }) {
             {width}" × {length}"
           </text>
         </svg>
-        <FurniturePanel furniture={furniture} selectedId={selectedId} onSelect={setSelectedId} onPickBedSize={pickBedSize} />
+        <FurniturePanel furniture={furniture} selectedId={selectedId} onSelect={setSelectedId} onPickBedSize={pickBedSize} onUpdate={updatePiece} />
       </div>
     </>
   );
