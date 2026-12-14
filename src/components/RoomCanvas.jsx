@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { myFurniture } from "../data/myFurniture.js";
 import { bedSizes } from "../data/bedSizes.js";
+import FurniturePanel from "../components/FurniturePanel.jsx";
 
 const SCALE = 3; // 1 inch = 3 pixels
 const PAD = 60; // space around the room
@@ -20,6 +21,7 @@ function RoomCanvas({ width, length }) {
   const [furniture, setFurniture] = useState(myFurniture);
   const [dragId, setDragId] = useState(null);
   const [grab, setGrab] = useState({ x: 0, y: 0 });
+  const [selectedId, setSelectedId] = useState(null);
 
   // Walk around the room clockwise (in inches), starting top-left
   const corners = [
@@ -138,7 +140,6 @@ function RoomCanvas({ width, length }) {
 
   const desk = furniture.find((f) => f.id === dragId);
   const deskSize = desk ? turnedShape(desk) : null;
-  const bed = furniture.find((f) => f.id === "bed");
 
   const pickBedSize = (sizeKey) => {
     const size = bedSizes[sizeKey];
@@ -176,112 +177,104 @@ function RoomCanvas({ width, length }) {
 
   return (
     <>
-      <label style={{ display: "block", marginBottom: 12 }}>
-        Bed size:{" "}
-        <select value={bed.size} onChange={(e) => pickBedSize(e.target.value)}>
-          {Object.entries(bedSizes).map(([key, size]) => (
-            <option key={key} value={key}>
-              {size.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <svg
-        width={px(width) + PAD}
-        height={px(length) + PAD}
-        onPointerMove={handleMove}
-        onPointerUp={() => setDragId(null)}
-        onPointerLeave={() => setDragId(null)}
-      >
-        <polygon
-          points={points}
-          fill="white"
-          stroke="var(--text)"
-          strokeWidth={4}
-        />
-
-        {/* Wall 1 (top): closet 1 doors, at the back of the nook */}
-        <line
-          x1={px(closet1.start)}
-          y1={px(-closet1.depth)}
-          x2={px(width)}
-          y2={px(-closet1.depth)}
-          stroke="var(--blush)"
-          strokeWidth={6}
-        />
-
-        {items.map((item) => (
-          <line
-            key={item.id}
-            {...lineFor(item)}
-            stroke={colors[item.type]}
-            strokeWidth={6}
-            onPointerDown={() => setDragId(item.id)}
-            style={{ cursor: dragId === item.id ? "grabbing" : "grab" }}
-          />
-        ))}
-
-        {furniture.map((f) => (
+      <div style={{ display: "flex", gap: 24, alignItems: "flex-start" }}>
+        <svg
+          width={px(width) + PAD}
+          height={px(length) + PAD}
+          onPointerMove={handleMove}
+          onPointerUp={() => setDragId(null)}
+          onPointerLeave={() => setDragId(null)}
+        >
           <polygon
-            key={f.id}
-            points={deskPoints(f)}
-            fill="var(--oak)"
+            points={points}
+            fill="white"
             stroke="var(--text)"
-            strokeWidth={2}
-            style={{ cursor: dragId === f.id ? "grabbing" : "grab" }}
-            onPointerDown={(e) => {
-              const m = toInches(e, e.currentTarget.ownerSVGElement);
-              setGrab({ x: m.x - f.x, y: m.y - f.y });
-              setDragId(f.id);
-            }}
-            onDoubleClick={() =>
-              setFurniture(
-                furniture.map((p) =>
-                  p.id === f.id ? { ...p, turns: (p.turns + 1) % 4 } : p,
-                ),
-              )
-            }
+            strokeWidth={4}
           />
-        ))}
 
-        {dragged && (
-          <g fontSize={12} fill="var(--text)">
-            <text x={labelX} y={px(dragged.start) - 6}>
-              ↑ {gapBefore.toFixed(1)}"
-            </text>
-            <text x={labelX} y={px(dragged.start + dragged.width) + 16}>
-              ↓ {gapAfter.toFixed(1)}"
-            </text>
-          </g>
-        )}
-        {desk && (
-          <g fontSize={12} fill="var(--text)" textAnchor="middle">
-            <text x={px(desk.x / 2)} y={px(desk.y + deskSize.h / 2)}>
-              ← {desk.x.toFixed(1)}"
-            </text>
-            <text
-              x={px((desk.x + deskSize.w + width) / 2)}
-              y={px(desk.y + deskSize.h / 2)}
-            >
-              {(width - desk.x - deskSize.w).toFixed(1)}" →
-            </text>
-            <text x={px(desk.x + deskSize.w / 2)} y={px(desk.y / 2)}>
-              ↑ {desk.y.toFixed(1)}"
-            </text>
-            <text
-              x={px(desk.x + deskSize.w / 2)}
-              y={px((desk.y + deskSize.h + length) / 2)}
-            >
-              ↓ {(length - desk.y - deskSize.h).toFixed(1)}"
-            </text>
-          </g>
-        )}
+          {/* Wall 1 (top): closet 1 doors, at the back of the nook */}
+          <line
+            x1={px(closet1.start)}
+            y1={px(-closet1.depth)}
+            x2={px(width)}
+            y2={px(-closet1.depth)}
+            stroke="var(--blush)"
+            strokeWidth={6}
+          />
 
-        <text x={px(0)} y={px(length) + 20} fontSize={12}>
-          {width}" × {length}"
-        </text>
-      </svg>
+          {items.map((item) => (
+            <line
+              key={item.id}
+              {...lineFor(item)}
+              stroke={colors[item.type]}
+              strokeWidth={6}
+              onPointerDown={() => setDragId(item.id)}
+              style={{ cursor: dragId === item.id ? "grabbing" : "grab" }}
+            />
+          ))}
+
+          {furniture.map((f) => (
+            <polygon
+              key={f.id}
+              points={deskPoints(f)}
+              fill="var(--oak)"
+              stroke="var(--text)"
+              strokeWidth={2}
+              style={{ cursor: dragId === f.id ? "grabbing" : "grab" }}
+              onPointerDown={(e) => {
+                const m = toInches(e, e.currentTarget.ownerSVGElement);
+                setGrab({ x: m.x - f.x, y: m.y - f.y });
+                setDragId(f.id);
+              }}
+              onDoubleClick={() =>
+                setFurniture(
+                  furniture.map((p) =>
+                    p.id === f.id ? { ...p, turns: (p.turns + 1) % 4 } : p,
+                  ),
+                )
+              }
+            />
+          ))}
+
+          {dragged && (
+            <g fontSize={12} fill="var(--text)">
+              <text x={labelX} y={px(dragged.start) - 6}>
+                ↑ {gapBefore.toFixed(1)}"
+              </text>
+              <text x={labelX} y={px(dragged.start + dragged.width) + 16}>
+                ↓ {gapAfter.toFixed(1)}"
+              </text>
+            </g>
+          )}
+          {desk && (
+            <g fontSize={12} fill="var(--text)" textAnchor="middle">
+              <text x={px(desk.x / 2)} y={px(desk.y + deskSize.h / 2)}>
+                ← {desk.x.toFixed(1)}"
+              </text>
+              <text
+                x={px((desk.x + deskSize.w + width) / 2)}
+                y={px(desk.y + deskSize.h / 2)}
+              >
+                {(width - desk.x - deskSize.w).toFixed(1)}" →
+              </text>
+              <text x={px(desk.x + deskSize.w / 2)} y={px(desk.y / 2)}>
+                ↑ {desk.y.toFixed(1)}"
+              </text>
+              <text
+                x={px(desk.x + deskSize.w / 2)}
+                y={px((desk.y + deskSize.h + length) / 2)}
+              >
+                ↓ {(length - desk.y - deskSize.h).toFixed(1)}"
+              </text>
+            </g>
+          )}
+
+          <text x={px(0)} y={px(length) + 20} fontSize={12}>
+            {width}" × {length}"
+          </text>
+        </svg>
+        <FurniturePanel furniture={furniture} selectedId={selectedId} onSelect={setSelectedId} onPickBedSize={pickBedSize} />
+      </div>
     </>
   );
 }
