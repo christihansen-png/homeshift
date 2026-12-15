@@ -57,7 +57,7 @@ export const catalog = {
     length: 16,
     color: "var(--walnut)",
   },
-   tv: {
+  tv: {
     label: "TV",
     shape: "rect",
     width: 60,
@@ -121,6 +121,7 @@ export const catalog = {
     color: "var(--terracotta)",
   },
   rug: {
+    floor: true,
     label: "Rug",
     shape: "rect",
     width: 96,
@@ -133,5 +134,20 @@ export const catalog = {
     width: 24,
     length: 24,
     color: "var(--linen)",
+  },
+  roundRug: {
+    floor: true,
+    label: "Round rug",
+    shape: "circle",
+    width: 72,
+    length: 72,
+    color: "var(--eucalyptus)",
+  },
+  roundTable: {
+    label: "Round table",
+    shape: "circle",
+    width: 48,
+    length: 48,
+    color: "var(--oak)",
   },
 };

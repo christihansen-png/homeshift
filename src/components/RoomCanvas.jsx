@@ -71,12 +71,20 @@ function RoomCanvas({ width, length }) {
             [f.depth, f.length],
             [0, f.length],
           ]
-        : [
-            [0, 0],
-            [f.width, 0],
-            [f.width, f.length],
-            [0, f.length],
-          ];
+        : f.shape === "circle"
+          ? Array.from({ length: 32 }, (_, i) => {
+              const a = (i / 32) * 2 * Math.PI;
+              return [
+                f.width / 2 + (f.width / 2) * Math.cos(a),
+                f.length / 2 + (f.length / 2) * Math.sin(a),
+              ];
+            })
+          : [
+              [0, 0],
+              [f.width, 0],
+              [f.width, f.length],
+              [0, f.length],
+            ];
     let w = f.width;
     let h = f.length;
     for (let i = 0; i < f.turns; i++) {
@@ -86,14 +94,14 @@ function RoomCanvas({ width, length }) {
     return { pts, w, h };
   };
 
-  const boxesOf = (f) => {
+  const boxesOf = (f, local) => {
     let boxes =
-      f.shape === "L"
+      local ?? (f.shape === "L"
         ? [
             { x: 0, y: 0, w: f.width, h: f.depth },
             { x: 0, y: 0, w: f.depth, h: f.length },
           ]
-        : [{ x: 0, y: 0, w: f.width, h: f.length }];
+        : [{ x: 0, y: 0, w: f.width, h: f.length }]);
     let W = f.width;
     let H = f.length;
     for (let i = 0; i < f.turns; i++) {
@@ -106,6 +114,18 @@ function RoomCanvas({ width, length }) {
       [W, H] = [H, W];
     }
     return boxes.map((b) => ({ ...b, x: b.x + f.x, y: b.y + f.y }));
+  };
+
+  const pillowCount = { twin: 1, full: 2, queen: 2, king: 3, calKing: 3 };
+  const pillowsFor = (f) => {
+    const n = pillowCount[f.size] || 0;
+    const pw = (f.width - 3 * (n + 1)) / n;
+    return Array.from({ length: n }, (_, i) => ({
+      x: 3 + i * (pw + 3),
+      y: 3,
+      w: pw,
+      h: 12,
+    }));
   };
 
   const deskPoints = (f) =>
@@ -155,8 +175,7 @@ function RoomCanvas({ width, length }) {
         };
         const moved = { ...f, x: next.x, y: next.y };
         const hits = furniture.some((o) => {
-          if (o.id === f.id || o.type === "rug" || f.type === "rug")
-            return false;
+          if (catalog[o.type].floor || catalog[f.type].floor) return false;
           return boxesOf(moved).some((a) =>
             boxesOf(o).some((b) => overlaps(a, b)),
           );
@@ -295,30 +314,59 @@ function RoomCanvas({ width, length }) {
             />
           ))}
 
-          {furniture.map((f) => (
-            <polygon
-              key={f.id}
-              points={deskPoints(f)}
-              fill={catalog[f.type].color}
-              stroke={f.id === selectedId ? "var(--sage)" : "var(--text)"}
-              strokeWidth={f.id === selectedId ? 4 : 2}
-              style={{ cursor: f.locked ? "default" : dragId === f.id ? "grabbing" : "grab" }}
-              onPointerDown={(e) => {
-                const m = toInches(e, e.currentTarget.ownerSVGElement);
-                setGrab({ x: m.x - f.x, y: m.y - f.y });
-                if (!f.locked) setDragId(f.id);
-                setSelectedId(f.id);
-              }}
-              onDoubleClick={() =>
-                !f.locked &&
-                setFurniture(
-                  furniture.map((p) =>
-                    p.id === f.id ? { ...p, turns: (p.turns + 1) % 4 } : p,
-                  ),
-                )
-              }
-            />
-          ))}
+          {[...furniture]
+            .sort(
+              (a, b) =>
+                (catalog[b.type].floor ? 1 : 0) -
+                (catalog[a.type].floor ? 1 : 0),
+            )
+            .map((f) => (
+              <polygon
+                key={f.id}
+                points={deskPoints(f)}
+                fill={catalog[f.type].color}
+                stroke={f.id === selectedId ? "var(--sage)" : "var(--text)"}
+                strokeWidth={f.id === selectedId ? 4 : 2}
+                style={{
+                  cursor: f.locked
+                    ? "default"
+                    : dragId === f.id
+                      ? "grabbing"
+                      : "grab",
+                }}
+                onPointerDown={(e) => {
+                  const m = toInches(e, e.currentTarget.ownerSVGElement);
+                  setGrab({ x: m.x - f.x, y: m.y - f.y });
+                  if (!f.locked) setDragId(f.id);
+                  setSelectedId(f.id);
+                }}
+                onDoubleClick={() =>
+                  !f.locked &&
+                  setFurniture(
+                    furniture.map((p) =>
+                      p.id === f.id ? { ...p, turns: (p.turns + 1) % 4 } : p,
+                    ),
+                  )
+                }
+              />
+            ))}
+          {furniture
+            .filter((f) => f.type === "bed")
+            .flatMap((f) =>
+              boxesOf(f, pillowsFor(f)).map((p, i) => (
+                <rect
+                  key={f.id + i}
+                  x={px(p.x)}
+                  y={px(p.y)}
+                  width={p.w * SCALE}
+                  height={p.h * SCALE}
+                  rx={6}
+                  fill="white"
+                  stroke="var(--text)"
+                  style={{ pointerEvents: "none" }}
+                />
+              )),
+            )}
 
           {dragged && (
             <g fontSize={12} fill="var(--text)">
