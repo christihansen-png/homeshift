@@ -13,7 +13,7 @@ function FurniturePanel({
   const selected = furniture.find((f) => f.id === selectedId);
 
   return (
-    <aside>
+    <aside className="panel">
       <h2>Furniture</h2>
       <select value="" onChange={(e) => onAdd(e.target.value)}>
         <option value="">+ Add furniture</option>
@@ -27,11 +27,7 @@ function FurniturePanel({
         {furniture.map((f) => (
           <li
             key={f.id}
-            onClick={() => onSelect(f.id)}
-            style={{
-              cursor: "pointer",
-              fontWeight: f.id === selectedId ? "bold" : "normal",
-            }}
+            onClick={() => onSelect(f.id)} className={f.id === selectedId ? "selected" : ""}
           >
             {catalog[f.type].label}
           </li>
@@ -80,7 +76,7 @@ function FurniturePanel({
         selected.type !== "bed" &&
         ["width", "length", ...(selected.shape === "L" ? ["depth"] : [])].map(
           (field) => (
-            <label key={field} style={{ display: "block" }}>
+            <label key={field} >
               {field}:{" "}
               <input
                 type="number"

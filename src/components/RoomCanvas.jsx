@@ -96,7 +96,8 @@ function RoomCanvas({ width, length }) {
 
   const boxesOf = (f, local) => {
     let boxes =
-      local ?? (f.shape === "L"
+      local ??
+      (f.shape === "L"
         ? [
             { x: 0, y: 0, w: f.width, h: f.depth },
             { x: 0, y: 0, w: f.depth, h: f.length },
@@ -135,9 +136,10 @@ function RoomCanvas({ width, length }) {
 
   const toInches = (e, svg) => {
     const box = svg.getBoundingClientRect();
+    const k = (px(width) + PAD) / box.width; // undo phone shrinking
     return {
-      x: (e.clientX - box.left - PAD) / SCALE,
-      y: (e.clientY - box.top - PAD) / SCALE,
+      x: ((e.clientX - box.left) * k - PAD) / SCALE,
+      y: ((e.clientY - box.top) * k - PAD) / SCALE,
     };
   };
 
@@ -149,9 +151,9 @@ function RoomCanvas({ width, length }) {
 
   const handleMove = (e) => {
     if (!dragId) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    const mouse = (e.clientY - box.top - PAD) / SCALE;
-    const mouseX = (e.clientX - box.left - PAD) / SCALE;
+    const m = toInches(e, e.currentTarget);
+    const mouse = m.y;
+    const mouseX = m.x;
     setItems(
       items.map((item) => {
         if (item.id !== dragId) return item;
@@ -175,7 +177,8 @@ function RoomCanvas({ width, length }) {
         };
         const moved = { ...f, x: next.x, y: next.y };
         const hits = furniture.some((o) => {
-          if (catalog[o.type].floor || catalog[f.type].floor) return false;
+          if (o.id === f.id || catalog[o.type].floor || catalog[f.type].floor)
+            return false;
           return boxesOf(moved).some((a) =>
             boxesOf(o).some((b) => overlaps(a, b)),
           );
@@ -278,10 +281,12 @@ function RoomCanvas({ width, length }) {
 
   return (
     <>
-      <div style={{ display: "flex", gap: 24, alignItems: "flex-start" }}>
+      <div className="layout">
         <svg
+          className="room"
           width={px(width) + PAD}
           height={px(length) + PAD}
+          viewBox={`0 0 ${px(width) + PAD} ${px(length) + PAD}`}
           onPointerMove={handleMove}
           onPointerUp={() => setDragId(null)}
           onPointerLeave={() => setDragId(null)}

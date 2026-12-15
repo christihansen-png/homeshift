@@ -4,7 +4,109 @@
   padding: 0;
 }
 
-
 .logo {
   color: var(--sage);
+}
+
+/*
+SELECTION 
+BOARD
+*/
+
+.panel {
+  width: 260px;
+  background: white;
+  border: 2px solid var(--oak);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 40px);
+}
+.panel h2 {
+  color: var(--sage);
+}
+.panel ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  min-height: 0;
+  flex-shrink: 1;
+}
+.panel li {
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.panel li:hover {
+  background: var(--cream);
+}
+.panel li.selected {
+  background: var(--soft-sage);
+  font-weight: 600;
+}
+.panel select,
+.panel button,
+.panel input {
+  font: inherit;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--oak);
+  background: white;
+}
+.panel button {
+  background: var(--sage);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--oak);
+  padding-top: 12px;
+}
+.panel label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.panel input {
+  width: 90px;
+}
+
+/* Room + panel side by side */
+.layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+.room {
+  touch-action: none; /* lets you drag on a phone without scrolling the page */
+}
+
+/* Phones */
+@media (max-width: 700px) {
+  .layout {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 0 12px 24px;
+  }
+  .room {
+    width: 100%;
+    height: auto;
+  }
+  .panel {
+    position: static;
+    width: 100%;
+    max-height: none;
+  }
 }
