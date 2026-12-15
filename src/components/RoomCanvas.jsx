@@ -11,6 +11,9 @@ const PAD = 60; // space around the room
 const px = (inches) => PAD + inches * SCALE;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+const overlaps = (a, b) =>
+  a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
 function RoomCanvas({ width, length }) {
   const closet1 = { start: width - 42.4, width: 42.4, depth: 12 };
   const [items, setItems] = useState(() => {
@@ -83,6 +86,28 @@ function RoomCanvas({ width, length }) {
     return { pts, w, h };
   };
 
+  const boxesOf = (f) => {
+    let boxes =
+      f.shape === "L"
+        ? [
+            { x: 0, y: 0, w: f.width, h: f.depth },
+            { x: 0, y: 0, w: f.depth, h: f.length },
+          ]
+        : [{ x: 0, y: 0, w: f.width, h: f.length }];
+    let W = f.width;
+    let H = f.length;
+    for (let i = 0; i < f.turns; i++) {
+      boxes = boxes.map((b) => ({
+        x: H - (b.y + b.h),
+        y: b.x,
+        w: b.h,
+        h: b.w,
+      }));
+      [W, H] = [H, W];
+    }
+    return boxes.map((b) => ({ ...b, x: b.x + f.x, y: b.y + f.y }));
+  };
+
   const deskPoints = (f) =>
     turnedShape(f)
       .pts.map(([x, y]) => `${px(f.x + x)},${px(f.y + y)}`)
@@ -122,11 +147,22 @@ function RoomCanvas({ width, length }) {
       furniture.map((f) => {
         if (f.id !== dragId) return f;
         const { w, h } = turnedShape(f);
-        return {
-          ...f,
+        const next = {
           x: clamp(mouseX - grab.x, 0, width - w),
           y: clamp(mouse - grab.y, 0, length - h),
+          w,
+          h,
         };
+        const moved = { ...f, x: next.x, y: next.y };
+        const hits = furniture.some((o) => {
+          if (o.id === f.id || o.type === "rug" || f.type === "rug")
+            return false;
+          return boxesOf(moved).some((a) =>
+            boxesOf(o).some((b) => overlaps(a, b)),
+          );
+        });
+        if (hits) return f;
+        return { ...f, x: next.x, y: next.y };
       }),
     );
   };
@@ -266,14 +302,15 @@ function RoomCanvas({ width, length }) {
               fill={catalog[f.type].color}
               stroke={f.id === selectedId ? "var(--sage)" : "var(--text)"}
               strokeWidth={f.id === selectedId ? 4 : 2}
-              style={{ cursor: dragId === f.id ? "grabbing" : "grab" }}
+              style={{ cursor: f.locked ? "default" : dragId === f.id ? "grabbing" : "grab" }}
               onPointerDown={(e) => {
                 const m = toInches(e, e.currentTarget.ownerSVGElement);
                 setGrab({ x: m.x - f.x, y: m.y - f.y });
-                setDragId(f.id);
+                if (!f.locked) setDragId(f.id);
                 setSelectedId(f.id);
               }}
               onDoubleClick={() =>
+                !f.locked &&
                 setFurniture(
                   furniture.map((p) =>
                     p.id === f.id ? { ...p, turns: (p.turns + 1) % 4 } : p,

@@ -7,7 +7,8 @@ function FurniturePanel({
   onSelect,
   onPickBedSize,
   onUpdate,
-  onAdd, onRemove,
+  onAdd,
+  onRemove,
 }) {
   const selected = furniture.find((f) => f.id === selectedId);
 
@@ -39,6 +40,13 @@ function FurniturePanel({
       {selected && (
         <button onClick={() => onRemove(selected.id)}>
           Remove {catalog[selected.type].label}
+        </button>
+      )}
+      {selected && (
+        <button
+          onClick={() => onUpdate(selected.id, { locked: !selected.locked })}
+        >
+          {selected.locked ? "🔓 Unlock" : "🔒 Lock in place"}
         </button>
       )}
       {selected?.type === "bed" && (
