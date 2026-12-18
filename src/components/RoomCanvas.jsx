@@ -141,17 +141,21 @@ function RoomCanvas({ room, onChange }) {
     const m = toInches(e, e.currentTarget);
     const mouse = m.y;
     const mouseX = m.x;
-    setItems(
-      items.map((item) => {
-        if (item.id !== dragId) return item;
-        const { edgeBefore, edgeAfter } = edgesFor(item);
-        const start = Math.max(
-          edgeBefore,
-          Math.min(edgeAfter - item.width, mouse - item.width / 2),
-        );
-        return { ...item, start };
-      }),
-    );
+
+    if (items.some((i) => i.id === dragId)) {
+      setItems(
+        items.map((item) => {
+          if (item.id !== dragId) return item;
+          const { edgeBefore, edgeAfter } = edgesFor(item);
+          const start = Math.max(
+            edgeBefore,
+            Math.min(edgeAfter - item.width, mouse - item.width / 2),
+          );
+          return { ...item, start };
+        }),
+      );
+      return;
+    }
     setFurniture(
       furniture.map((f) => {
         if (f.id !== dragId) return f;
@@ -164,7 +168,12 @@ function RoomCanvas({ room, onChange }) {
         };
         const moved = { ...f, x: next.x, y: next.y };
         const hits = furniture.some((o) => {
-          if (o.id === f.id || catalog[o.type].floor || catalog[f.type].floor)
+          if (
+            o.id === f.id ||
+            !o.locked ||
+            catalog[o.type].floor ||
+            catalog[f.type].floor
+          )
             return false;
           return boxesOf(moved).some((a) =>
             boxesOf(o).some((b) => overlaps(a, b)),
