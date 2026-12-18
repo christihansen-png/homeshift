@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { myFurniture } from "../data/myFurniture.js";
+import { useState } from "react";
 import { bedSizes } from "../data/bedSizes.js";
 import FurniturePanel from "../components/FurniturePanel.jsx";
 import { catalog } from "../data/catalog";
@@ -14,23 +13,11 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const overlaps = (a, b) =>
   a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-function RoomCanvas({ width, length }) {
+function RoomCanvas({ room, onChange }) {
+  const { width, length, items, furniture } = room;
   const closet1 = { start: width - 42.4, width: 42.4, depth: 12 };
-  const [items, setItems] = useState(() => {
-    const saved = localStorage.getItem("homeshift-items");
-    return saved
-      ? JSON.parse(saved)
-      : [
-          { id: "window1", type: "window", wall: 2, start: 20, width: 35.4 },
-          { id: "window2", type: "window", wall: 2, start: 90, width: 35.4 },
-          { id: "door", type: "door", wall: 4, start: 2, width: 34 },
-          { id: "closet2", type: "closet", wall: 4, start: 60, width: 51.4 },
-        ];
-  });
-  const [furniture, setFurniture] = useState(() => {
-    const saved = localStorage.getItem("homeshift-furniture");
-    return saved ? JSON.parse(saved) : myFurniture;
-  });
+  const setItems = (next) => onChange({ ...room, items: next });
+  const setFurniture = (next) => onChange({ ...room, furniture: next });
   const [dragId, setDragId] = useState(null);
   const [grab, setGrab] = useState({ x: 0, y: 0 });
   const [selectedId, setSelectedId] = useState(null);
@@ -257,14 +244,6 @@ function RoomCanvas({ width, length }) {
     setFurniture(furniture.filter((f) => f.id !== id));
     setSelectedId(null);
   };
-
-  useEffect(() => {
-    localStorage.setItem("homeshift-furniture", JSON.stringify(furniture));
-  }, [furniture]);
-
-  useEffect(() => {
-    localStorage.setItem("homeshift-items", JSON.stringify(items));
-  }, [items]);
 
   let gapBefore = null;
   let gapAfter = null;

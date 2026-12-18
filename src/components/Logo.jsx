@@ -25,7 +25,7 @@ function Logo({ height = 48 }) {
         d="M44 40 c-4 -6 -12 -2 -8 4 l8 7 l8 -7 c4 -6 -4 -10 -8 -4z"
         fill="var(--sage)"
       />
- 
+      
       {/* Words */}
       <text
         x={92}
@@ -51,5 +51,5 @@ function Logo({ height = 48 }) {
     </svg>
   );
 }
- 
+
 export default Logo;
