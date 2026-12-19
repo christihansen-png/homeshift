@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { Routes, Route } from "react-router";
-
 import NavBar from "./components/NavBar.jsx";
-import RoomCanvas from "./components/RoomCanvas.jsx";
+import HowItWorks from "./components/HowItWorks.jsx";
+import HousePage from "./pages/HousePage.jsx";
+import HousesList from "./pages/HousesList.jsx";
 import ComingSoon from "./pages/ComingSoon.jsx";
 import { myHouses } from "./data/myHouses.js";
 import "./App.css";
-import HowItWorks from "./components/HowItWorks.jsx";
 
 function App() {
   const [houses, setHouses] = useState(() => {
@@ -17,9 +17,6 @@ function App() {
   useEffect(() => {
     localStorage.setItem("homeshift-houses", JSON.stringify(houses));
   }, [houses]);
-
-  const house = houses[0];
-  const room = house.rooms[0];
 
   // Swap one changed room into its house, leave everything else alone
   const updateRoom = (houseId, newRoom) => {
@@ -36,16 +33,19 @@ function App() {
     <div>
       <NavBar />
       <Routes>
-        <Route path="/help" element={<section className="page"><HowItWorks /></section>} />
         <Route
-          path="/"
+          path="/help"
           element={
-            <RoomCanvas
-              room={room}
-              onChange={(newRoom) => updateRoom(house.id, newRoom)}
-            />
+            <section className="page">
+              <HowItWorks />
+            </section>
           }
         />
+        <Route
+          path="/house/:houseId"
+          element={<HousePage houses={houses} onRoomChange={updateRoom} />}> </Route>
+        
+        <Route path="/" element={<HousesList houses={houses} />} />
         <Route path="/add-house" element={<ComingSoon title="Add house" />} />
         <Route path="/inventory" element={<ComingSoon title="Inventory" />} />
         <Route path="/search" element={<ComingSoon title="Search" />} />
