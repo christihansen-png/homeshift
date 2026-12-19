@@ -76,7 +76,7 @@ function FurniturePanel({
         selected.type !== "bed" &&
         ["width", "length", ...(selected.shape === "L" ? ["depth"] : [])].map(
           (field) => (
-            <label key={field} >
+            <label key={selected.id + field}>
               {field}:{" "}
               <input
                 type="number"
