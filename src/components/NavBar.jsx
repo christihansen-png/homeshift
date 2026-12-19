@@ -13,6 +13,7 @@ function NavBar() {
         <NavLink to="/inventory">Inventory</NavLink>
         <NavLink to="/search">Search</NavLink>
         <NavLink to="/profile">Profile</NavLink>
+        <NavLink to="/help">Help</NavLink>
       </div>
     </nav>
   );

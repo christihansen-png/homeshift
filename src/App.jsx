@@ -1,10 +1,12 @@
-import "./App.css";
-import RoomCanvas from "./components/RoomCanvas.jsx";
 import { useState, useEffect } from "react";
-import { myHouses } from "./data/myHouses.js";
 import { Routes, Route } from "react-router";
+
 import NavBar from "./components/NavBar.jsx";
+import RoomCanvas from "./components/RoomCanvas.jsx";
 import ComingSoon from "./pages/ComingSoon.jsx";
+import { myHouses } from "./data/myHouses.js";
+import "./App.css";
+import HowItWorks from "./components/HowItWorks.jsx";
 
 function App() {
   const [houses, setHouses] = useState(() => {
@@ -19,37 +21,33 @@ function App() {
   const house = houses[0];
   const room = house.rooms[0];
 
+  // Swap one changed room into its house, leave everything else alone
+  const updateRoom = (houseId, newRoom) => {
+    setHouses(
+      houses.map((h) => {
+        if (h.id !== houseId) return h;
+        const rooms = h.rooms.map((r) => (r.id === newRoom.id ? newRoom : r));
+        return { ...h, rooms };
+      }),
+    );
+  };
+
   return (
     <div>
       <NavBar />
       <Routes>
+        <Route path="/help" element={<section className="page"><HowItWorks /></section>} />
         <Route
           path="/"
           element={
             <RoomCanvas
               room={room}
-              onChange={(newRoom) =>
-                setHouses(
-                  houses.map((h) =>
-                    h.id !== house.id
-                      ? h
-                      : {
-                          ...h,
-                          rooms: h.rooms.map((r) =>
-                            r.id === newRoom.id ? newRoom : r,
-                          ),
-                        },
-                  ),
-                )
-              }
+              onChange={(newRoom) => updateRoom(house.id, newRoom)}
             />
           }
         />
         <Route path="/add-house" element={<ComingSoon title="Add house" />} />
-        <Route
-          path="/inventory"
-          element={<ComingSoon title="Furniture inventory" />}
-        />
+        <Route path="/inventory" element={<ComingSoon title="Inventory" />} />
         <Route path="/search" element={<ComingSoon title="Search" />} />
         <Route path="/profile" element={<ComingSoon title="Profile" />} />
       </Routes>
