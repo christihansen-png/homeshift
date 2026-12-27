@@ -2,6 +2,8 @@ import { useState } from "react";
 import { bedSizes } from "../data/bedSizes.js";
 import FurniturePanel from "../components/FurniturePanel.jsx";
 import { catalog } from "../data/catalog";
+import { cornersFromWalls, rectWalls } from "../utils/walls.js";
+
 
 const SCALE = 3; // 1 inch = 3 pixels
 const PAD = 60; // space around the room
@@ -14,23 +16,15 @@ const overlaps = (a, b) =>
   a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 function RoomCanvas({ room, onChange, active }) {
-  const { width, length, items, furniture } = room;
-  const closet1 = { start: width - 42.4, width: 42.4, depth: 12 };
+  const { items, furniture } = room;
+  // Old rooms only have width/length, so give them 4 plain walls
+  const walls = room.walls ?? rectWalls(room.width, room.length);
+  const { corners, width, length } = cornersFromWalls(walls);
   const setItems = (next) => onChange({ ...room, items: next });
   const setFurniture = (next) => onChange({ ...room, furniture: next });
   const [dragId, setDragId] = useState(null);
   const [grab, setGrab] = useState({ x: 0, y: 0 });
   const [selectedId, setSelectedId] = useState(null);
-
-  // Walk around the room clockwise (in inches), starting top-left
-  const corners = [
-    [0, 0],
-    [closet1.start, 0],
-    [closet1.start, -closet1.depth],
-    [width, -closet1.depth],
-    [width, length],
-    [0, length],
-  ];
 
   const points = corners.map(([x, y]) => `${px(x)},${px(y)}`).join(" ");
 
@@ -44,8 +38,8 @@ function RoomCanvas({ room, onChange, active }) {
     };
   };
 
-  const wallRange = (wall) =>
-    wall === 2 ? { min: -closet1.depth, max: length } : { min: 0, max: length };
+  const wallRange = () =>
+     ({ min: 0, max: length });
 
   const turnedShape = (f) => {
     let pts =
@@ -284,16 +278,6 @@ function RoomCanvas({ room, onChange, active }) {
             fill="white"
             stroke="var(--text)"
             strokeWidth={4}
-          />
-
-          {/* Wall 1 (top): closet 1 doors, at the back of the nook */}
-          <line
-            x1={px(closet1.start)}
-            y1={px(-closet1.depth)}
-            x2={px(width)}
-            y2={px(-closet1.depth)}
-            stroke="var(--blush)"
-            strokeWidth={6}
           />
 
           {items.map((item) => (
