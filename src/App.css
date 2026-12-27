@@ -67,6 +67,84 @@ HOW IT WORKS
 }
 
 /*
+HOUSES LIST
+*/
+
+.house-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.house-card {
+  display: block;
+  padding: 16px;
+  background: white;
+  border: 2px solid var(--oak);
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.house-card:hover {
+  border-color: var(--sage);
+}
+
+.add-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  color: var(--sage);
+  font-weight: 700;
+}
+
+/*
+ADD HOUSE FORM
+*/
+
+.house-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 420px;
+}
+
+.house-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.form-row {
+  display: flex;
+  gap: 14px;
+}
+
+.room-picker {
+  border: 2px solid var(--oak);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.room-picker label {
+  flex-direction: row;
+  font-weight: 400;
+}
+
+.house-form button {
+  padding: 10px;
+  background: var(--sage);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/*
 SELECTION 
 BOARD
 */
