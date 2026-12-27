@@ -208,7 +208,7 @@ function RoomCanvas({ room, onChange, active }) {
     const size = bedSizes[sizeKey];
     setFurniture(
       furniture.map((f) => {
-        if (f.id !== "bed") return f;
+        if (f.id !== selectedId) return f;
         const updated = {
           ...f,
           size: sizeKey,
