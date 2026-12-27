@@ -3,6 +3,7 @@ import { bedSizes } from "../data/bedSizes.js";
 import FurniturePanel from "../components/FurniturePanel.jsx";
 import { catalog } from "../data/catalog";
 import { cornersFromWalls, rectWalls } from "../utils/walls.js";
+import WallEditor from "./WallEditor.jsx";
 
 
 const SCALE = 3; // 1 inch = 3 pixels
@@ -22,6 +23,7 @@ function RoomCanvas({ room, onChange, active }) {
   const { corners, width, length } = cornersFromWalls(walls);
   const setItems = (next) => onChange({ ...room, items: next });
   const setFurniture = (next) => onChange({ ...room, furniture: next });
+  const setWalls = (next) => onChange({ ...room, walls: next });
   const [dragId, setDragId] = useState(null);
   const [grab, setGrab] = useState({ x: 0, y: 0 });
   const [selectedId, setSelectedId] = useState(null);
@@ -394,6 +396,7 @@ function RoomCanvas({ room, onChange, active }) {
           />
         )}
       </div>
+      {active && <WallEditor walls={walls} onChange={setWalls} />}
     </>
   );
 }
