@@ -7,6 +7,7 @@ import HousesList from "./pages/HousesList.jsx";
 import ComingSoon from "./pages/ComingSoon.jsx";
 import { myHouses } from "./data/myHouses.js";
 import "./App.css";
+import AddHouse from "./pages/AddHouse.jsx"
 
 function App() {
   const [houses, setHouses] = useState(() => {
@@ -29,6 +30,11 @@ function App() {
     );
   };
 
+  // Add a new house to the end of the list
+  const addHouse = (newHouse) => {
+    setHouses([...houses, newHouse]);
+  };
+
   return (
     <div>
       <NavBar />
@@ -46,7 +52,7 @@ function App() {
           element={<HousePage houses={houses} onRoomChange={updateRoom} />}> </Route>
         
         <Route path="/" element={<HousesList houses={houses} />} />
-        <Route path="/add-house" element={<ComingSoon title="Add house" />} />
+        <Route path="/add-house" element={<AddHouse onAdd={addHouse} />} />
         <Route path="/inventory" element={<ComingSoon title="Inventory" />} />
         <Route path="/search" element={<ComingSoon title="Search" />} />
         <Route path="/profile" element={<ComingSoon title="Profile" />} />
