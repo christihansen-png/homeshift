@@ -145,6 +145,32 @@ ADD HOUSE FORM
 }
 
 /*
+HOUSE PAGE
+*/
+
+.room-block {
+  margin-top: 24px;
+  padding: 16px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.room-block:hover {
+  border-color: var(--oak);
+}
+
+.room-block.active {
+  border-color: var(--sage);
+  background: white;
+  cursor: default;
+}
+
+.room-block h3 {
+  margin-bottom: 8px;
+}
+
+/*
 SELECTION 
 BOARD
 */

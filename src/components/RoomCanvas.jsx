@@ -13,7 +13,7 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const overlaps = (a, b) =>
   a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-function RoomCanvas({ room, onChange }) {
+function RoomCanvas({ room, onChange, active }) {
   const { width, length, items, furniture } = room;
   const closet1 = { start: width - 42.4, width: 42.4, depth: 12 };
   const setItems = (next) => onChange({ ...room, items: next });
@@ -398,15 +398,17 @@ function RoomCanvas({ room, onChange }) {
             {width}" × {length}"
           </text>
         </svg>
-        <FurniturePanel
-          furniture={furniture}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          onPickBedSize={pickBedSize}
-          onUpdate={updatePiece}
-          onAdd={addPiece}
-          onRemove={removePiece}
-        />
+        {active && (
+          <FurniturePanel
+            furniture={furniture}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onPickBedSize={pickBedSize}
+            onUpdate={updatePiece}
+            onAdd={addPiece}
+            onRemove={removePiece}
+          />
+        )}
       </div>
     </>
   );
