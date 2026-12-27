@@ -1,5 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { roomTypes } from "../data/roomTypes.js";
+
+//The rooms that get a checkbox (bedrooms and bathrooms come from the numbers)
+const extraTypes = [
+  "kitchen",
+  "living",
+  "dining",
+  "office",
+  "laundry",
+  "garage",
+];
 
 function AddHouse({ onAdd }) {
   const [form, setForm] = useState({
@@ -7,6 +18,7 @@ function AddHouse({ onAdd }) {
     name: "",
     beds: 1,
     baths: 1,
+    extras: ["kitchen", "living"],
   });
   const navigate = useNavigate();
 
@@ -16,9 +28,39 @@ function AddHouse({ onAdd }) {
     setForm({ ...form, [name]: value });
   };
 
+  // Checked? take it out. Not checked? add it.
+  const toggleExtra = (type) => {
+    const extras = form.extras.includes(type)
+      ? form.extras.filter((t) => t !== type)
+      : [...form.extras, type];
+    setForm({ ...form, extras });
+  };
+
+  // Build one room with the standard size for its type
+  const makeRoom = (type, name, i) => ({
+    id: `room-${Date.now()}-${type}-${i}`,
+    type,
+    name,
+    width: roomTypes[type].width,
+    length: roomTypes[type].length,
+    items: [],
+    furniture: [],
+  });
+
   const handleSubmit = (e) => {
     e.preventDefault(); //stop the browser from reloading the page
     if (!form.address.trim()) return;
+
+    const bedrooms = Array.from({ length: Number(form.beds) }, (_, i) =>
+      makeRoom("bedroom", `Bedroom ${i + 1}`, i),
+    );
+    const bathrooms = Array.from({ length: Math.ceil(form.baths) }, (_, i) =>
+      makeRoom("bathroom", `Bathroom ${i + 1}`, i),
+    );
+    const extras = form.extras.map((type, i) =>
+      makeRoom(type, roomTypes[type].label, i),
+    );
+    const rooms = [...extras, ...bedrooms, ...bathrooms];
 
     const id = "house-" + Date.now();
     onAdd({
@@ -27,16 +69,7 @@ function AddHouse({ onAdd }) {
       name: form.name.trim(),
       beds: Number(form.beds),
       baths: Number(form.baths),
-      rooms: [
-        {
-          id: "room-" + Date.now(),
-          name: "Room 1",
-          width: 120,
-          length: 120,
-          items: [],
-          furniture: [],
-        },
-      ],
+      rooms,
     });
     navigate(`/house/${id}`);
   };
@@ -65,17 +98,17 @@ function AddHouse({ onAdd }) {
           />
         </label>
 
-          <div className="form-row">
-        <label>
-          Beds
-          <input
-            type="number"
-            name="beds"
-            min="0"
-            value={form.beds}
-            onChange={handleChange}
-          />
-        </label>
+        <div className="form-row">
+          <label>
+            Beds
+            <input
+              type="number"
+              name="beds"
+              min="0"
+              value={form.beds}
+              onChange={handleChange}
+            />
+          </label>
 
           <label>
             Baths
@@ -89,6 +122,20 @@ function AddHouse({ onAdd }) {
             />
           </label>
         </div>
+
+        <fieldset className="room-picker">
+          <legend>Other rooms</legend>
+          {extraTypes.map((type) => (
+            <label key={type}>
+              <input
+                type="checkbox"
+                checked={form.extras.includes(type)}
+                onChange={() => toggleExtra(type)}
+              />
+              {roomTypes[type].label}
+            </label>
+          ))}
+        </fieldset>
 
         <button type="submit">Add house</button>
       </form>
