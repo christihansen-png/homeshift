@@ -171,6 +171,33 @@ HOUSE PAGE
 }
 
 /*
+WALL EDITOR
+*/
+
+.wall-editor {
+  margin-top: 12px;
+  max-width: 420px;
+}
+
+.wall-editor li {
+  margin: 6px 0 6px 20px;
+}
+
+.wall-editor input {
+  width: 70px;
+}
+
+.wall-editor .hint {
+  font-size: 14px;
+  color: var(--slate);
+}
+
+.wall-editor .warning {
+  color: var(--terracotta);
+  font-weight: 600;
+}
+
+/*
 SELECTION 
 BOARD
 */

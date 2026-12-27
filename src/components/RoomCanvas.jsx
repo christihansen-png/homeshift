@@ -20,7 +20,7 @@ function RoomCanvas({ room, onChange, active }) {
   const { items, furniture } = room;
   // Old rooms only have width/length, so give them 4 plain walls
   const walls = room.walls ?? rectWalls(room.width, room.length);
-  const { corners, width, length } = cornersFromWalls(walls);
+  const { corners, width, length, gap } = cornersFromWalls(walls);
   const setItems = (next) => onChange({ ...room, items: next });
   const setFurniture = (next) => onChange({ ...room, furniture: next });
   const setWalls = (next) => onChange({ ...room, walls: next });
@@ -396,7 +396,7 @@ function RoomCanvas({ room, onChange, active }) {
           />
         )}
       </div>
-      {active && <WallEditor walls={walls} onChange={setWalls} />}
+      {active && <WallEditor walls={walls} onChange={setWalls} gap={gap} />}
     </>
   );
 }
