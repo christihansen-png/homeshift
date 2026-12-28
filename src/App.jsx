@@ -47,6 +47,11 @@ function App() {
     setHouses([...houses, newHouse]);
   };
 
+  // Remove an old house from your account
+  const removeHouse = (id) =>
+    setHouses(houses.filter((h) =>
+    h.id !== id));
+
   // Inventory: the stager's own furniture pieces
   const addInventory = (piece) => setInventory([...inventory, piece]);
   const removeFromInventory = (id) =>
@@ -72,6 +77,7 @@ function App() {
               inventory={inventory}
               onRoomChange={updateRoom}
               onSaveToGarage={addInventory}
+              onDelete={removeHouse}
             />
           }
         />

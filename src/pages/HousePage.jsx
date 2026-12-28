@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useParams } from "react-router";
+import { useParams, useNavigate } from "react-router";
 import RoomCanvas from "../components/RoomCanvas.jsx";
 
-function HousePage({ houses, onRoomChange, onSaveToGarage, inventory }) {
+function HousePage({ houses, onRoomChange, onSaveToGarage, inventory, onDelete }) {
   const { houseId } = useParams();
   const house = houses.find((h) => h.id === houseId);
+  const navigate = useNavigate();
 
   const [activeRoomId, setActiveRoomId] = useState(null);
 
@@ -19,6 +20,15 @@ function HousePage({ houses, onRoomChange, onSaveToGarage, inventory }) {
   return (
     <section className="page">
       <h2>{house.address}</h2>
+      <button type="button" className="delete-house" onClick={() => {
+        if (window.confirm("Delete this house and ALL rooms?")) {
+          onDelete(house.id);
+          navigate("/");
+        }
+      }}
+      >
+        🗑 Delete house
+      </button>
       {house.rooms.map((room) => (
         <div
           key={room.id}
