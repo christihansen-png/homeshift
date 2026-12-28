@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Routes, Route } from "react-router";
 import NavBar from "./components/NavBar.jsx";
+import Footer from "./components/Footer.jsx"
 import HowItWorks from "./components/HowItWorks.jsx";
 import HousePage from "./pages/HousePage.jsx";
 import HousesList from "./pages/HousesList.jsx";
@@ -52,7 +53,7 @@ function App() {
     setInventory(inventory.filter((p) => p.id !== id));
 
   return (
-    <div>
+    <div className="app">
       <NavBar />
       <Routes>
         <Route
@@ -90,6 +91,7 @@ function App() {
         <Route path="/search" element={<Search houses={houses} />} />
         <Route path="/profile" element={<ComingSoon title="Profile" />} />
       </Routes>
+      <Footer />
     </div>
   );
 }

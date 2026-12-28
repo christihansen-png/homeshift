@@ -75,11 +75,11 @@ HOW IT WORKS
   background-color: white;
   /* faint blue lines, like notebook paper */
   background-image: repeating-linear-gradient(
-  white 0px,
-  white 31px,
-  var(--blue) 31px,
-  var(--blue) 32px
-);
+    white 0px,
+    white 31px,
+    var(--blue) 31px,
+    var(--blue) 32px
+  );
   border-left: 6px solid var(--pale-blush); /* the red margin line */
   border-radius: 4px;
   box-shadow: 0 18px 18px rgba(0, 0, 0, 0.12);
@@ -136,10 +136,16 @@ HOUSES LIST
   border-radius: 12px;
   color: var(--text);
   text-decoration: none;
+  border-top: 8px solid var(--sage);
+  border-top: 8px solid var(--sage);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+  transition: transform 0.25s, box-shadow 0.25s;
 }
 
 .house-card:hover {
   border-color: var(--sage);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.12);
 }
 
 .add-card {
@@ -147,6 +153,7 @@ HOUSES LIST
   align-items: center;
   justify-content: center;
   border-style: dashed;
+  border-top: 2px dashed var(--sage);
   color: var(--sage);
   font-weight: 700;
 }
@@ -362,6 +369,49 @@ BOARD
   align-items: flex-start;
 }
 
+/*
+FOOTER
+*/
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.footer {
+  margin-top: auto; /* pushes it to the bottom */
+  padding: 24px;
+  text-align: center;
+  background: var(--cream);
+  border-top: 2px solid var(--oak);
+  font-size: 18px;
+  line-height: 32px;
+}
+
+.copyright {
+  margin-top: 8px;
+  font-size: 18px;
+  color: var(--graphite);
+}
+
+.copyright a {
+  color: var(--deep-sage);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.footer .heart {
+  color: var(--blush);
+  font-size: 24px;
+}
+
+.footer-links a {
+  color: var(--deep-sage);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 /* Phones */
 
 .room {
@@ -397,21 +447,21 @@ BOARD
   }
 
   .paper {
-  padding: 32px 16px 32px 40px;
-  transform: none; /* no tilt on small screens */
-}
+    padding: 32px 16px 32px 40px;
+    transform: none; /* no tilt on small screens */
+  }
 
-.paper-title {
-  margin: -32px -16px 32px -40px;
-  padding: 32px 16px 0 40px;
-  font-size: 20px;
-}
+  .paper-title {
+    margin: -32px -16px 32px -40px;
+    padding: 32px 16px 0 40px;
+    font-size: 20px;
+  }
 
-.steps li {
-  font-size: 16px;
-}
+  .steps li {
+    font-size: 16px;
+  }
 
-.steps span {
-  font-size: 20px;
-}
+  .steps span {
+    font-size: 20px;
+  }
 }
