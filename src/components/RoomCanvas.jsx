@@ -16,7 +16,7 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const overlaps = (a, b) =>
   a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-function RoomCanvas({ room, onChange, active }) {
+function RoomCanvas({ room, onChange, active, onSaveToGarage, inventory }) {
   const { items, furniture } = room;
   // Old rooms only have width/length, so give them 4 plain walls
   const walls = room.walls ?? rectWalls(room.width, room.length);
@@ -250,6 +250,13 @@ function RoomCanvas({ room, onChange, active }) {
     setSelectedId(null);
   };
 
+  // Copy a garage piece into this room with its own new id
+  const addFromGarage = (piece) => {
+    const id = `${piece.type}-${Date.now()}`;
+    setFurniture([...furniture, { ...piece, id, x: 10, y: 10, turns: 0 }]);
+    setSelectedId(id);
+  };
+
   let gapBefore = null;
   let gapAfter = null;
 
@@ -393,6 +400,9 @@ function RoomCanvas({ room, onChange, active }) {
             onUpdate={updatePiece}
             onAdd={addPiece}
             onRemove={removePiece}
+            onSaveToGarage={onSaveToGarage}
+            inventory={inventory}
+            onAddFromGarage={addFromGarage}
           />
         )}
       </div>

@@ -64,12 +64,28 @@ function App() {
         />
         <Route
           path="/house/:houseId"
-          element={<HousePage houses={houses} onRoomChange={updateRoom} />}
+          element={
+            <HousePage
+              houses={houses}
+              inventory={inventory}
+              onRoomChange={updateRoom}
+              onSaveToGarage={addInventory}
+            />
+          }
         />
 
         <Route path="/" element={<HousesList houses={houses} />} />
         <Route path="/add-house" element={<AddHouse onAdd={addHouse} />} />
-        <Route path="/garage" element={<Garage inventory={inventory} onAdd={addInventory} onRemove={removeFromInventory} />} />
+        <Route
+          path="/garage"
+          element={
+            <Garage
+              inventory={inventory}
+              onAdd={addInventory}
+              onRemove={removeFromInventory}
+            />
+          }
+        />
         <Route path="/search" element={<ComingSoon title="Search" />} />
         <Route path="/profile" element={<ComingSoon title="Profile" />} />
       </Routes>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import RoomCanvas from "../components/RoomCanvas.jsx";
 
-function HousePage({ houses, onRoomChange }) {
+function HousePage({ houses, onRoomChange, onSaveToGarage, inventory }) {
   const { houseId } = useParams();
   const house = houses.find((h) => h.id === houseId);
 
@@ -30,7 +30,10 @@ function HousePage({ houses, onRoomChange }) {
           <h3>{room.name}</h3>
           <RoomCanvas
             room={room}
-            onChange={(newRoom) => onRoomChange(house.id, newRoom)} active={room.id === activeRoomId}
+            onChange={(newRoom) => onRoomChange(house.id, newRoom)}
+            active={room.id === activeRoomId}
+            inventory={inventory}
+            onSaveToGarage={onSaveToGarage}
           />
         </div>
       ))}

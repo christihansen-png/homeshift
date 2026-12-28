@@ -9,33 +9,52 @@ function FurniturePanel({
   onUpdate,
   onAdd,
   onRemove,
+  onSaveToGarage,
+  inventory,
+  onAddFromGarage,
 }) {
   const selected = furniture.find((f) => f.id === selectedId);
 
   return (
     <aside className="panel">
       <h2>Furniture</h2>
-      <select value="" onChange={(e) => onAdd(e.target.value)}>
+      <select
+        value=""
+        onChange={(e) => {
+          const fromGarage = inventory.find((p) => p.id === e.target.value);
+          fromGarage ? onAddFromGarage(fromGarage) : onAdd(e.target.value);
+        }}
+      >
         <option value="">+ Add furniture</option>
         {Object.entries(catalog).map(([key, item]) => (
           <option key={key} value={key}>
             {item.label}
           </option>
         ))}
+        {inventory.length > 0 && (
+          <optgroup label="My Garage">
+            {inventory.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </optgroup>
+        )}
       </select>
       <ul>
         {furniture.map((f) => (
           <li
             key={f.id}
-            onClick={() => onSelect(f.id)} className={f.id === selectedId ? "selected" : ""}
+            onClick={() => onSelect(f.id)}
+            className={f.id === selectedId ? "selected" : ""}
           >
-            {catalog[f.type].label}
+            {f.label ?? catalog[f.type].label}
           </li>
         ))}
       </ul>
       {selected && (
         <button onClick={() => onRemove(selected.id)}>
-          Remove {catalog[selected.type].label}
+          Remove {selected.label ?? catalog[selected.type].label}
         </button>
       )}
       {selected && (
@@ -43,6 +62,20 @@ function FurniturePanel({
           onClick={() => onUpdate(selected.id, { locked: !selected.locked })}
         >
           {selected.locked ? "🔓 Unlock" : "🔒 Lock in place"}
+        </button>
+      )}
+      {selected && (
+        <button
+          onClick={() =>
+            onSaveToGarage({
+              ...selected,
+              id: "inv-" + Date.now(),
+              label: selected.label ?? catalog[selected.type].label,
+              locked: false,
+            })
+          }
+        >
+          📦 Save to My Garage
         </button>
       )}
       {selected?.type === "bed" && (
