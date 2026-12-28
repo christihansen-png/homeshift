@@ -18,7 +18,7 @@ pushing the dresser with my legs to save my back!) HomeShift is the tool I alway
 and it's built for anyone who'd rather plan the move than push the couch
 around ten times.
 
-🔗 **Live demo:** _add your link here_
+🔗 **Live demo:** https://homeshift.vercel.app
 
 ![HomeShift screenshot](./screenshot.png)
 

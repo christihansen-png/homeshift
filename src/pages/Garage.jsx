@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { catalog } from "../data/catalog";
+import EmptyGarage from "../components/EmptyGarage.jsx";
 
 function Garage({ inventory, onAdd, onRemove }) {
   const [form, setForm] = useState({
@@ -23,12 +24,11 @@ function Garage({ inventory, onAdd, onRemove }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     onAdd({
-      ...catalog[form.type], 
+      ...catalog[form.type],
       // shape, color, depth, etc.
       id: "inv-" + Date.now(),
-          type: form.type,
-          label: form.label.trim() || 
-      catalog[form.type].label,
+      type: form.type,
+      label: form.label.trim() || catalog[form.type].label,
       width: Number(form.width),
       length: Number(form.length),
     });
@@ -85,19 +85,30 @@ function Garage({ inventory, onAdd, onRemove }) {
         <button type="submit">Add to garage</button>
       </form>
 
-      <ul className="garage-list">
-        {inventory.map((p) => (
-          <li key={p.id}>
-            <span>
-              <strong>{p.label}</strong> •{catalog[p.type].label} • {p.width}" X{" "}
-              {p.length}"
-            </span>
-            <button type="button" onClick={() => onRemove(p.id)}>
-              Remove
-            </button>
-          </li>
-        ))}
-      </ul>
+      {inventory.length === 0 ? (
+        <div className="empty-garage">
+          <EmptyGarage />
+          <h3>Your garage is empty!</h3>
+          <p>
+            Even the dust bunny is lonely. Add a piece above, or tap 📦 Save to
+            My Garage in any room.
+          </p>
+        </div>
+      ) : (
+        <ul className="garage-list">
+          {inventory.map((p) => (
+            <li key={p.id}>
+              <span>
+                <strong>{p.label}</strong> •{catalog[p.type].label} • {p.width}"
+                X {p.length}"
+              </span>
+              <button type="button" onClick={() => onRemove(p.id)}>
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

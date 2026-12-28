@@ -68,14 +68,47 @@ Search
 HOW IT WORKS
 */
 
+.paper {
+  max-width: 640px;
+  margin: 24px auto;
+  padding: 32px 48px 32px 72px;
+  background-color: white;
+  /* faint blue lines, like notebook paper */
+  background-image: repeating-linear-gradient(
+  white 0px,
+  white 31px,
+  var(--blue) 31px,
+  var(--blue) 32px
+);
+  border-left: 6px solid var(--pale-blush); /* the red margin line */
+  border-radius: 4px;
+  box-shadow: 0 18px 18px rgba(0, 0, 0, 0.12);
+  transform: rotate(-1deg); /* slightly tilted, like it's lying on a desk */
+}
+
+.paper-title {
+  /* stretch across the top of the paper and cover the lines */
+  margin: -32px -48px 32px -72px;
+  padding: 32px 48px 0 72px;
+  height: 96px;
+  line-height: 64px;
+  background: white;
+  font-size: 28px;
+  color: var(--text);
+}
+
 .steps li {
-  margin-bottom: 12px;
-  font-weight: 300;
+  line-height: 32px;
+  margin-bottom: 32px;
+  font-weight: 500;
+  font-size: 18px;
 }
 
 .steps span {
   display: block;
   font-weight: 700;
+  font-size: 24px;
+  line-height: 32px;
   color: var(--blush);
 }
 
@@ -236,6 +269,18 @@ MY GARAGE
   border-radius: 10px;
 }
 
+.empty-garage {
+  max-width: 520px;
+  margin-top: 32px;
+  text-align: center;
+  color: var(--graphite);
+}
+
+.empty-garage h3 {
+  color: var(--deep-sage);
+  margin: 12px 0 4px;
+}
+
 /*
 SELECTION 
 BOARD
@@ -324,7 +369,6 @@ BOARD
 }
 
 @media (max-width: 700px) {
-
   .navbar {
     flex-direction: column;
     gap: 8px;
@@ -351,4 +395,23 @@ BOARD
     width: 100%;
     max-height: none;
   }
+
+  .paper {
+  padding: 32px 16px 32px 40px;
+  transform: none; /* no tilt on small screens */
+}
+
+.paper-title {
+  margin: -32px -16px 32px -40px;
+  padding: 32px 16px 0 40px;
+  font-size: 20px;
+}
+
+.steps li {
+  font-size: 16px;
+}
+
+.steps span {
+  font-size: 20px;
+}
 }
