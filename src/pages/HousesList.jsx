@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import HowItWorks from "../components/HowItWorks";
+import HouseCard from "../components/HouseCard.jsx";
 
 function HousesList({ houses }) {
   if (houses.length === 0) {
@@ -14,17 +15,8 @@ function HousesList({ houses }) {
     <section className="page">
       <h2>All houses</h2>
       <div className="house-grid">
-        {houses.map((h) => (
-          <Link key={h.id} to={`/house/${h.id}`} className="house-card">
-            <h3>{h.address}</h3>
-            {h.name && <p>{h.name}</p>}
-            <p>
-              {h.beds} bed · {h.baths} bath
-            </p>
-            <p>
-              {h.rooms.length} {h.rooms.length === 1 ? "room" : "rooms"}
-            </p>
-          </Link>
+       {houses.map((h) => (
+          <HouseCard key={h.id} house={h} />
         ))}
         <Link to="/add-house" className="house-card add-card">
           + Add house

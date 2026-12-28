@@ -9,6 +9,7 @@ import { myHouses } from "./data/myHouses.js";
 import "./App.css";
 import AddHouse from "./pages/AddHouse.jsx";
 import Garage from "./pages/Garage.jsx";
+import Search from "./pages/Search.jsx";
 
 function App() {
   const [houses, setHouses] = useState(() => {
@@ -86,7 +87,7 @@ function App() {
             />
           }
         />
-        <Route path="/search" element={<ComingSoon title="Search" />} />
+        <Route path="/search" element={<Search houses={houses} />} />
         <Route path="/profile" element={<ComingSoon title="Profile" />} />
       </Routes>
     </div>
