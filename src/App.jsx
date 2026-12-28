@@ -7,7 +7,8 @@ import HousesList from "./pages/HousesList.jsx";
 import ComingSoon from "./pages/ComingSoon.jsx";
 import { myHouses } from "./data/myHouses.js";
 import "./App.css";
-import AddHouse from "./pages/AddHouse.jsx"
+import AddHouse from "./pages/AddHouse.jsx";
+import Garage from "./pages/Garage.jsx";
 
 function App() {
   const [houses, setHouses] = useState(() => {
@@ -18,6 +19,15 @@ function App() {
   useEffect(() => {
     localStorage.setItem("homeshift-houses", JSON.stringify(houses));
   }, [houses]);
+
+  const [inventory, setInventory] = useState(() => {
+    const saved = localStorage.getItem("homeshift-inventory");
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem("homeshift-inventory", JSON.stringify(inventory));
+  }, [inventory]);
 
   // Swap one changed room into its house, leave everything else alone
   const updateRoom = (houseId, newRoom) => {
@@ -35,6 +45,11 @@ function App() {
     setHouses([...houses, newHouse]);
   };
 
+  // Inventory: the stager's own furniture pieces
+  const addInventory = (piece) => setInventory([...inventory, piece]);
+  const removeFromInventory = (id) =>
+    setInventory(inventory.filter((p) => p.id !== id));
+
   return (
     <div>
       <NavBar />
@@ -49,11 +64,12 @@ function App() {
         />
         <Route
           path="/house/:houseId"
-          element={<HousePage houses={houses} onRoomChange={updateRoom} />}> </Route>
-        
+          element={<HousePage houses={houses} onRoomChange={updateRoom} />}
+        />
+
         <Route path="/" element={<HousesList houses={houses} />} />
         <Route path="/add-house" element={<AddHouse onAdd={addHouse} />} />
-        <Route path="/inventory" element={<ComingSoon title="Inventory" />} />
+        <Route path="/garage" element={<Garage inventory={inventory} onAdd={addInventory} onRemove={removeFromInventory} />} />
         <Route path="/search" element={<ComingSoon title="Search" />} />
         <Route path="/profile" element={<ComingSoon title="Profile" />} />
       </Routes>

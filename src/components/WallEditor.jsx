@@ -1,4 +1,3 @@
-// src/components/WallEditor.jsx
 //Lets the user type each wall's length and which way it turns
 
 function WallEditor({ walls, onChange, gap }) {

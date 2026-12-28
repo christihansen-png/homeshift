@@ -10,7 +10,7 @@ function NavBar() {
       <div className="nav-links">
         <NavLink to="/">All houses</NavLink>
         <NavLink to="/add-house">Add house</NavLink>
-        <NavLink to="/inventory">Inventory</NavLink>
+        <NavLink to="/garage">My Garage</NavLink>
         <NavLink to="/search">Search</NavLink>
         <NavLink to="/profile">Profile</NavLink>
         <NavLink to="/help">Help</NavLink>
