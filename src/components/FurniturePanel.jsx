@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { bedSizes } from "../data/bedSizes.js";
 import { catalog } from "../data/catalog.js";
 
@@ -14,6 +15,7 @@ function FurniturePanel({
   onAddFromGarage,
 }) {
   const selected = furniture.find((f) => f.id === selectedId);
+  const [savedId, setSavedId] = useState(null);
 
   return (
     <aside className="panel">
@@ -66,16 +68,18 @@ function FurniturePanel({
       )}
       {selected && (
         <button
-          onClick={() =>
+          disabled={savedId === selected.id}
+          onClick={() => {
             onSaveToGarage({
               ...selected,
               id: "inv-" + Date.now(),
               label: selected.label ?? catalog[selected.type].label,
               locked: false,
-            })
-          }
+            });
+            setSavedId(selected.id);
+          }}
         >
-          📦 Save to My Garage
+          {savedId === selected.id ? "✓ Saved in garage" : "📦 Save to My Garage"}
         </button>
       )}
       {selected?.type === "bed" && (
