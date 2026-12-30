@@ -42,6 +42,17 @@ function App() {
     );
   };
 
+  // Take one room out of its house
+  const removeRoom = (houseId, roomId) => {
+    setHouses(
+      houses.map((h) =>
+      h.id === houseId? { ...h, rooms: h.rooms.filter((r) => 
+      r.id !== roomId) }
+      : h,
+    ),
+    );
+  };
+
   // Add a new house to the end of the list
   const addHouse = (newHouse) => {
     setHouses([...houses, newHouse]);
@@ -78,6 +89,7 @@ function App() {
               onRoomChange={updateRoom}
               onSaveToGarage={addInventory}
               onDelete={removeHouse}
+              onDeleteRoom={removeRoom}
             />
           }
         />

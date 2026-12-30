@@ -241,6 +241,14 @@ HOUSE PAGE
   cursor: pointer;
 }
 
+.room-tools {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
 /*
 WALL EDITOR
 */

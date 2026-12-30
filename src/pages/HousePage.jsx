@@ -2,7 +2,14 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import RoomCanvas from "../components/RoomCanvas.jsx";
 
-function HousePage({ houses, onRoomChange, onSaveToGarage, inventory, onDelete }) {
+function HousePage({
+  houses,
+  onRoomChange,
+  onSaveToGarage,
+  inventory,
+  onDelete,
+  onDeleteRoom,
+}) {
   const { houseId } = useParams();
   const house = houses.find((h) => h.id === houseId);
   const navigate = useNavigate();
@@ -20,12 +27,15 @@ function HousePage({ houses, onRoomChange, onSaveToGarage, inventory, onDelete }
   return (
     <section className="page">
       <h2>{house.address}</h2>
-      <button type="button" className="delete-house" onClick={() => {
-        if (window.confirm("Delete this house and ALL rooms?")) {
-          onDelete(house.id);
-          navigate("/");
-        }
-      }}
+      <button
+        type="button"
+        className="delete-house"
+        onClick={() => {
+          if (window.confirm("Delete this house and ALL rooms?")) {
+            onDelete(house.id);
+            navigate("/");
+          }
+        }}
       >
         🗑 Delete house
       </button>
@@ -38,6 +48,34 @@ function HousePage({ houses, onRoomChange, onSaveToGarage, inventory, onDelete }
           onClick={() => setActiveRoomId(room.id)}
         >
           <h3>{room.name}</h3>
+          {room.id === activeRoomId && (
+            <div className="room-tools">
+              <label>
+                Room name{" "}
+                <input
+                  defaultValue={room.name}
+                  onBlur={(e) =>
+                    onRoomChange(house.id, {
+                      ...room,
+                      name: e.target.value.trim() || room.name,
+                    })
+                  }
+                />
+              </label>
+              <button
+                type="button"
+                className="delete-house"
+                onClick={() => {
+                  if (window.confirm(`Delete ${room.name}?`)) {
+                    onDeleteRoom(house.id, room.id);
+                    setActiveRoomId(null);
+                  }
+                }}
+              >
+                🗑 Delete room
+              </button>
+            </div>
+          )}
           <RoomCanvas
             room={room}
             onChange={(newRoom) => onRoomChange(house.id, newRoom)}
