@@ -2,12 +2,16 @@
 
 function WallEditor({ walls, onChange, gap }) {
   // Change one wall, keep the rest
-  const updateWall = (i, changes) =>
-    onChange(walls.map((w, j) =>
-    (j === i ? { ...w, ...changes } : w)));
+  const updateWall = (index, changes) =>
+    onChange(
+      walls.map((wall, wallIndex) =>
+        wallIndex === index ? { ...wall, ...changes } : wall,
+      ),
+    );
 
   const addWall = () => onChange([...walls, { length: 60, turn: "right" }]);
-  const removeWall = (i) => onChange(walls.filter((_, j) => j !== i));
+  const removeWall = (index) =>
+    onChange(walls.filter((_, wallIndex) => wallIndex !== index));
 
   return(
     <div className="wall-editor">
@@ -19,19 +23,21 @@ function WallEditor({ walls, onChange, gap }) {
         </p>
       )}
       <ol>
-        {walls.map((wall, i) => (
+        {walls.map((wall, index) => (
           // Key includes the wall count so boxes refresh when a wall is removed
-          <li key={`${i}-${walls.length}`}>
-            <input type="number" min="1" defaultValue={wall.length} onChange={(e) => e.target.value !== "" && updateWall(i, { length: Number(e.target.value) })
+          <li key={`${index}-${walls.length}`}>
+            <input type="number" min="1" defaultValue={wall.length} onChange={(event) =>
+              event.target.value !== "" &&
+              updateWall(index, { length: Number(event.target.value) })
           }
           />
           {" in, then turn "}
-          <select value={wall.turn} onChange={(e) => updateWall(i, { turn: e.target.value })}> 
+          <select value={wall.turn} onChange={(event) => updateWall(index, { turn: event.target.value })}> 
             <option value="right">right</option>
             <option value="left">left</option>
           </select>
           {walls.length > 4 && (
-            <button type="button" onClick={() => removeWall(i)}> X </button>
+            <button type="button" onClick={() => removeWall(index)}> X </button>
           )}
           </li>
         ))}

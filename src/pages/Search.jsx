@@ -5,11 +5,11 @@ function Search({ houses }) {
   const [query, setQuery] = useState("");
 
   // Lowercase both sides so "Sutter" finds "sutter creek"
-  const q = query.trim().toLowerCase();
+  const searchText = query.trim().toLowerCase();
   const results = houses.filter(
-    (h) =>
-      h.address.toLowerCase().includes(q) ||
-      (h.name ?? "").toLowerCase().includes(q),
+    (house) =>
+      house.address.toLowerCase().includes(searchText) ||
+      (house.name ?? "").toLowerCase().includes(searchText),
   );
 
   return (
@@ -18,18 +18,18 @@ function Search({ houses }) {
       <input
         className="search-box"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(event) => setQuery(event.target.value)}
         placeholder="Search by address or name"
         autoFocus
       />
 
-      {q && results.length === 0 && (
+      {searchText && results.length === 0 && (
         <p className="hint">No houses match. Add new house?</p>
       )}
 
       <div className="house-grid">
-        {results.map((h) => (
-          <HouseCard key={h.id} house={h} />
+        {results.map((house) => (
+          <HouseCard key={house.id} house={house} />
         ))}
       </div>
     </section>

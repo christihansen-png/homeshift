@@ -14,7 +14,7 @@ function FurniturePanel({
   inventory,
   onAddFromGarage,
 }) {
-  const selected = furniture.find((f) => f.id === selectedId);
+  const selected = furniture.find((piece) => piece.id === selectedId);
   const [savedId, setSavedId] = useState(null);
 
   return (
@@ -22,9 +22,9 @@ function FurniturePanel({
       <h2>Furniture</h2>
       <select
         value=""
-        onChange={(e) => {
-          const fromGarage = inventory.find((p) => p.id === e.target.value);
-          fromGarage ? onAddFromGarage(fromGarage) : onAdd(e.target.value);
+        onChange={(event) => {
+          const fromGarage = inventory.find((piece) => piece.id === event.target.value);
+          fromGarage ? onAddFromGarage(fromGarage) : onAdd(event.target.value);
         }}
       >
         <option value="">+ Add furniture</option>
@@ -35,22 +35,22 @@ function FurniturePanel({
         ))}
         {inventory.length > 0 && (
           <optgroup label="My Garage">
-            {inventory.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
+            {inventory.map((piece) => (
+              <option key={piece.id} value={piece.id}>
+                {piece.label}
               </option>
             ))}
           </optgroup>
         )}
       </select>
       <ul>
-        {furniture.map((f) => (
+        {furniture.map((piece) => (
           <li
-            key={f.id}
-            onClick={() => onSelect(f.id)}
-            className={f.id === selectedId ? "selected" : ""}
+            key={piece.id}
+            onClick={() => onSelect(piece.id)}
+            className={piece.id === selectedId ? "selected" : ""}
           >
-            {f.label ?? catalog[f.type].label}
+            {piece.label ?? catalog[piece.type].label}
           </li>
         ))}
       </ul>
@@ -87,7 +87,7 @@ function FurniturePanel({
           Size:{" "}
           <select
             value={selected.size}
-            onChange={(e) => onPickBedSize(e.target.value)}
+            onChange={(event) => onPickBedSize(event.target.value)}
           >
             {Object.entries(bedSizes).map(([key, size]) => (
               <option key={key} value={key}>
@@ -102,7 +102,7 @@ function FurniturePanel({
           Shape:{" "}
           <select
             value={selected.shape}
-            onChange={(e) => onUpdate(selected.id, { shape: e.target.value })}
+            onChange={(event) => onUpdate(selected.id, { shape: event.target.value })}
           >
             <option value="L">L-shaped</option>
             <option value="rect">Straight</option>
@@ -118,9 +118,9 @@ function FurniturePanel({
               <input
                 type="number"
                 defaultValue={selected[field]}
-                onChange={(e) =>
-                  e.target.value !== "" &&
-                  onUpdate(selected.id, { [field]: Number(e.target.value) })
+                onChange={(event) =>
+                  event.target.value !== "" &&
+                  onUpdate(selected.id, { [field]: Number(event.target.value) })
                 }
               />
             </label>

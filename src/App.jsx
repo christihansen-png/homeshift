@@ -34,10 +34,10 @@ function App() {
   // Swap one changed room into its house, leave everything else alone
   const updateRoom = (houseId, newRoom) => {
     setHouses(
-      houses.map((h) => {
-        if (h.id !== houseId) return h;
-        const rooms = h.rooms.map((r) => (r.id === newRoom.id ? newRoom : r));
-        return { ...h, rooms };
+      houses.map((house) => {
+        if (house.id !== houseId) return house;
+        const rooms = house.rooms.map((room) => (room.id === newRoom.id ? newRoom : room));
+        return { ...house, rooms };
       }),
     );
   };
@@ -45,10 +45,10 @@ function App() {
   // Take one room out of its house
   const removeRoom = (houseId, roomId) => {
     setHouses(
-      houses.map((h) =>
-      h.id === houseId? { ...h, rooms: h.rooms.filter((r) => 
-      r.id !== roomId) }
-      : h,
+      houses.map((house) =>
+      house.id === houseId? { ...house, rooms: house.rooms.filter((room) => 
+      room.id !== roomId) }
+      : house,
     ),
     );
   };
@@ -60,13 +60,13 @@ function App() {
 
   // Remove an old house from your account
   const removeHouse = (id) =>
-    setHouses(houses.filter((h) =>
-    h.id !== id));
+    setHouses(houses.filter((house) =>
+    house.id !== id));
 
   // Inventory: the stager's own furniture pieces
   const addInventory = (piece) => setInventory([...inventory, piece]);
   const removeFromInventory = (id) =>
-    setInventory(inventory.filter((p) => p.id !== id));
+    setInventory(inventory.filter((piece) => piece.id !== id));
 
   return (
     <div className="app">

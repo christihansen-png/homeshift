@@ -23,22 +23,22 @@ function AddHouse({ onAdd }) {
   const navigate = useNavigate();
 
   // One handler for every box: the box's name says which field to update
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (event) => {
+    const { name, value } = event.target;
     setForm({ ...form, [name]: value });
   };
 
   // Checked? take it out. Not checked? add it.
   const toggleExtra = (type) => {
     const extras = form.extras.includes(type)
-      ? form.extras.filter((t) => t !== type)
+      ? form.extras.filter((extra) => extra !== type)
       : [...form.extras, type];
     setForm({ ...form, extras });
   };
 
   // Build one room with the standard size for its type
-  const makeRoom = (type, name, i) => ({
-    id: `room-${Date.now()}-${type}-${i}`,
+  const makeRoom = (type, name, index) => ({
+    id: `room-${Date.now()}-${type}-${index}`,
     type,
     name,
     width: roomTypes[type].width,
@@ -47,18 +47,18 @@ function AddHouse({ onAdd }) {
     furniture: [],
   });
 
-  const handleSubmit = (e) => {
-    e.preventDefault(); //stop the browser from reloading the page
+  const handleSubmit = (event) => {
+    event.preventDefault(); //stop the browser from reloading the page
     if (!form.address.trim()) return;
 
-    const bedrooms = Array.from({ length: Number(form.beds) }, (_, i) =>
-      makeRoom("bedroom", `Bedroom ${i + 1}`, i),
+    const bedrooms = Array.from({ length: Number(form.beds) }, (_, index) =>
+      makeRoom("bedroom", `Bedroom ${index + 1}`, index),
     );
-    const bathrooms = Array.from({ length: Math.ceil(form.baths) }, (_, i) =>
-      makeRoom("bathroom", `Bathroom ${i + 1}`, i),
+    const bathrooms = Array.from({ length: Math.ceil(form.baths) }, (_, index) =>
+      makeRoom("bathroom", `Bathroom ${index + 1}`, index),
     );
-    const extras = form.extras.map((type, i) =>
-      makeRoom(type, roomTypes[type].label, i),
+    const extras = form.extras.map((type, index) =>
+      makeRoom(type, roomTypes[type].label, index),
     );
     const rooms = [...extras, ...bedrooms, ...bathrooms];
 

@@ -5,7 +5,6 @@ import { catalog } from "../data/catalog";
 import { cornersFromWalls, rectWalls } from "../utils/walls.js";
 import WallEditor from "./WallEditor.jsx";
 
-
 const SCALE = 3; // 1 inch = 3 pixels
 const PAD = 60; // space around the room
 
@@ -13,8 +12,11 @@ const PAD = 60; // space around the room
 const px = (inches) => PAD + inches * SCALE;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-const overlaps = (a, b) =>
-  a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const overlaps = (boxA, boxB) =>
+  boxA.x < boxB.x + boxB.width &&
+  boxA.x + boxA.width > boxB.x &&
+  boxA.y < boxB.y + boxB.height &&
+  boxA.y + boxA.height > boxB.y;
 
 function RoomCanvas({ room, onChange, active, onSaveToGarage, inventory }) {
   const { items, furniture } = room;
@@ -40,89 +42,94 @@ function RoomCanvas({ room, onChange, active, onSaveToGarage, inventory }) {
     };
   };
 
-  const wallRange = () =>
-     ({ min: 0, max: length });
+  const wallRange = () => ({ min: 0, max: length });
 
-  const turnedShape = (f) => {
-    let pts =
-      f.shape === "L"
+  // A piece's outline points, plus its width/height after quarter turns
+  const turnedShape = (piece) => {
+    let shapePoints =
+      piece.shape === "L"
         ? [
             [0, 0],
-            [f.width, 0],
-            [f.width, f.depth],
-            [f.depth, f.depth],
-            [f.depth, f.length],
-            [0, f.length],
+            [piece.width, 0],
+            [piece.width, piece.depth],
+            [piece.depth, piece.depth],
+            [piece.depth, piece.length],
+            [0, piece.length],
           ]
-        : f.shape === "circle"
-          ? Array.from({ length: 32 }, (_, i) => {
-              const a = (i / 32) * 2 * Math.PI;
+        : piece.shape === "circle"
+          ? Array.from({ length: 32 }, (_, index) => {
+              const angle = (index / 32) * 2 * Math.PI;
               return [
-                f.width / 2 + (f.width / 2) * Math.cos(a),
-                f.length / 2 + (f.length / 2) * Math.sin(a),
+                piece.width / 2 + (piece.width / 2) * Math.cos(angle),
+                piece.length / 2 + (piece.length / 2) * Math.sin(angle),
               ];
             })
           : [
               [0, 0],
-              [f.width, 0],
-              [f.width, f.length],
-              [0, f.length],
+              [piece.width, 0],
+              [piece.width, piece.length],
+              [0, piece.length],
             ];
-    let w = f.width;
-    let h = f.length;
-    for (let i = 0; i < f.turns; i++) {
-      pts = pts.map(([x, y]) => [h - y, x]);
-      [w, h] = [h, w];
+    let turnedWidth = piece.width;
+    let turnedHeight = piece.length;
+    for (let turn = 0; turn < piece.turns; turn++) {
+      shapePoints = shapePoints.map(([x, y]) => [turnedHeight - y, x]);
+      [turnedWidth, turnedHeight] = [turnedHeight, turnedWidth];
     }
-    return { pts, w, h };
+    return { points: shapePoints, width: turnedWidth, height: turnedHeight };
   };
 
-  const boxesOf = (f, local) => {
+  // The boxes a piece covers (an L desk is two boxes), placed in the room
+  const boxesOf = (piece, localBoxes) => {
     let boxes =
-      local ??
-      (f.shape === "L"
+      localBoxes ??
+      (piece.shape === "L"
         ? [
-            { x: 0, y: 0, w: f.width, h: f.depth },
-            { x: 0, y: 0, w: f.depth, h: f.length },
+            { x: 0, y: 0, width: piece.width, height: piece.depth },
+            { x: 0, y: 0, width: piece.depth, height: piece.length },
           ]
-        : [{ x: 0, y: 0, w: f.width, h: f.length }]);
-    let W = f.width;
-    let H = f.length;
-    for (let i = 0; i < f.turns; i++) {
-      boxes = boxes.map((b) => ({
-        x: H - (b.y + b.h),
-        y: b.x,
-        w: b.h,
-        h: b.w,
+        : [{ x: 0, y: 0, width: piece.width, height: piece.length }]);
+    let spanWidth = piece.width;
+    let spanHeight = piece.length;
+    for (let turn = 0; turn < piece.turns; turn++) {
+      boxes = boxes.map((box) => ({
+        x: spanHeight - (box.y + box.height),
+        y: box.x,
+        width: box.height,
+        height: box.width,
       }));
-      [W, H] = [H, W];
+      [spanWidth, spanHeight] = [spanHeight, spanWidth];
     }
-    return boxes.map((b) => ({ ...b, x: b.x + f.x, y: b.y + f.y }));
-  };
-
-  const pillowCount = { twin: 1, full: 2, queen: 2, king: 3, calKing: 3 };
-  const pillowsFor = (f) => {
-    const n = pillowCount[f.size] || 0;
-    const pw = (f.width - 3 * (n + 1)) / n;
-    return Array.from({ length: n }, (_, i) => ({
-      x: 3 + i * (pw + 3),
-      y: 3,
-      w: pw,
-      h: 12,
+    return boxes.map((box) => ({
+      ...box,
+      x: box.x + piece.x,
+      y: box.y + piece.y,
     }));
   };
 
-  const deskPoints = (f) =>
-    turnedShape(f)
-      .pts.map(([x, y]) => `${px(f.x + x)},${px(f.y + y)}`)
+  const pillowCount = { twin: 1, full: 2, queen: 2, king: 3, calKing: 3 };
+  const pillowsFor = (bed) => {
+    const count = pillowCount[bed.size] || 0;
+    const pillowWidth = (bed.width - 3 * (count + 1)) / count;
+    return Array.from({ length: count }, (_, index) => ({
+      x: 3 + index * (pillowWidth + 3),
+      y: 3,
+      width: pillowWidth,
+      height: 12,
+    }));
+  };
+
+  const piecePoints = (piece) =>
+    turnedShape(piece)
+      .points.map(([x, y]) => `${px(piece.x + x)},${px(piece.y + y)}`)
       .join(" ");
 
-  const toInches = (e, svg) => {
+  const toInches = (event, svg) => {
     const box = svg.getBoundingClientRect();
-    const k = (px(width) + PAD) / box.width; // undo phone shrinking
+    const shrink = (px(width) + PAD) / box.width; // undo phone shrinking
     return {
-      x: ((e.clientX - box.left) * k - PAD) / SCALE,
-      y: ((e.clientY - box.top) * k - PAD) / SCALE,
+      x: ((event.clientX - box.left) * shrink - PAD) / SCALE,
+      y: ((event.clientY - box.top) * shrink - PAD) / SCALE,
     };
   };
 
@@ -132,20 +139,18 @@ function RoomCanvas({ room, onChange, active, onSaveToGarage, inventory }) {
     closet: "var(--blush)",
   };
 
-  const handleMove = (e) => {
+  const handleMove = (event) => {
     if (!dragId) return;
-    const m = toInches(e, e.currentTarget);
-    const mouse = m.y;
-    const mouseX = m.x;
+    const pointer = toInches(event, event.currentTarget);
 
-    if (items.some((i) => i.id === dragId)) {
+    if (items.some((item) => item.id === dragId)) {
       setItems(
         items.map((item) => {
           if (item.id !== dragId) return item;
           const { edgeBefore, edgeAfter } = edgesFor(item);
           const start = Math.max(
             edgeBefore,
-            Math.min(edgeAfter - item.width, mouse - item.width / 2),
+            Math.min(edgeAfter - item.width, pointer.y - item.width / 2),
           );
           return { ...item, start };
         }),
@@ -153,30 +158,28 @@ function RoomCanvas({ room, onChange, active, onSaveToGarage, inventory }) {
       return;
     }
     setFurniture(
-      furniture.map((f) => {
-        if (f.id !== dragId) return f;
-        const { w, h } = turnedShape(f);
-        const next = {
-          x: clamp(mouseX - grab.x, 0, width - w),
-          y: clamp(mouse - grab.y, 0, length - h),
-          w,
-          h,
+      furniture.map((piece) => {
+        if (piece.id !== dragId) return piece;
+        const shape = turnedShape(piece);
+        const moved = {
+          ...piece,
+          x: clamp(pointer.x - grab.x, 0, width - shape.width),
+          y: clamp(pointer.y - grab.y, 0, length - shape.height),
         };
-        const moved = { ...f, x: next.x, y: next.y };
-        const hits = furniture.some((o) => {
+        // Only locked (built-in) pieces block; rugs never do
+        const hits = furniture.some((other) => {
           if (
-            o.id === f.id ||
-            !o.locked ||
-            catalog[o.type].floor ||
-            catalog[f.type].floor
+            other.id === piece.id ||
+            !other.locked ||
+            catalog[other.type].floor ||
+            catalog[piece.type].floor
           )
             return false;
-          return boxesOf(moved).some((a) =>
-            boxesOf(o).some((b) => overlaps(a, b)),
+          return boxesOf(moved).some((movedBox) =>
+            boxesOf(other).some((otherBox) => overlaps(movedBox, otherBox)),
           );
         });
-        if (hits) return f;
-        return { ...f, x: next.x, y: next.y };
+        return hits ? piece : moved;
       }),
     );
   };
@@ -185,54 +188,57 @@ function RoomCanvas({ room, onChange, active, onSaveToGarage, inventory }) {
     const range = wallRange(item.wall);
     const end = item.start + item.width;
     const others = items.filter(
-      (n) => n.wall === item.wall && n.id !== item.id,
+      (neighbor) => neighbor.wall === item.wall && neighbor.id !== item.id,
     );
-    const before = others.filter((n) => n.start + n.width <= item.start);
-    const after = others.filter((n) => n.start >= end);
+    const before = others.filter(
+      (neighbor) => neighbor.start + neighbor.width <= item.start,
+    );
+    const after = others.filter((neighbor) => neighbor.start >= end);
     return {
-      edgeBefore: Math.max(range.min, ...before.map((n) => n.start + n.width)),
-      edgeAfter: Math.min(range.max, ...after.map((n) => n.start)),
+      edgeBefore: Math.max(
+        range.min,
+        ...before.map((neighbor) => neighbor.start + neighbor.width),
+      ),
+      edgeAfter: Math.min(range.max, ...after.map((neighbor) => neighbor.start)),
     };
   };
 
   const dragged = items.find((item) => item.id === dragId);
 
-  const desk = furniture.find((f) => f.id === dragId);
-  const deskSize = desk ? turnedShape(desk) : null;
+  const draggedPiece = furniture.find((piece) => piece.id === dragId);
+  const draggedSize = draggedPiece ? turnedShape(draggedPiece) : null;
+
+  // Merge changes into a piece, then keep it inside the walls
+  const keepInside = (piece) => {
+    const shape = turnedShape(piece);
+    return {
+      ...piece,
+      x: clamp(piece.x, 0, width - shape.width),
+      y: clamp(piece.y, 0, length - shape.height),
+    };
+  };
 
   const pickBedSize = (sizeKey) => {
     const size = bedSizes[sizeKey];
     setFurniture(
-      furniture.map((f) => {
-        if (f.id !== selectedId) return f;
-        const updated = {
-          ...f,
-          size: sizeKey,
-          width: size.width,
-          length: size.length,
-        };
-        const { w, h } = turnedShape(updated);
-        return {
-          ...updated,
-          x: clamp(updated.x, 0, width - w),
-          y: clamp(updated.y, 0, length - h),
-        };
-      }),
+      furniture.map((piece) =>
+        piece.id === selectedId
+          ? keepInside({
+              ...piece,
+              size: sizeKey,
+              width: size.width,
+              length: size.length,
+            })
+          : piece,
+      ),
     );
   };
 
   const updatePiece = (id, changes) => {
     setFurniture(
-      furniture.map((f) => {
-        if (f.id !== id) return f;
-        const updated = { ...f, ...changes };
-        const { w, h } = turnedShape(updated);
-        return {
-          ...updated,
-          x: clamp(updated.x, 0, width - w),
-          y: clamp(updated.y, 0, length - h),
-        };
-      }),
+      furniture.map((piece) =>
+        piece.id === id ? keepInside({ ...piece, ...changes }) : piece,
+      ),
     );
   };
 
@@ -246,14 +252,17 @@ function RoomCanvas({ room, onChange, active, onSaveToGarage, inventory }) {
   };
 
   const removePiece = (id) => {
-    setFurniture(furniture.filter((f) => f.id !== id));
+    setFurniture(furniture.filter((piece) => piece.id !== id));
     setSelectedId(null);
   };
 
   // Copy a garage piece into this room with its own new id
-  const addFromGarage = (piece) => {
-    const id = `${piece.type}-${Date.now()}`;
-    setFurniture([...furniture, { ...piece, id, x: 10, y: 10, turns: 0 }]);
+  const addFromGarage = (garagePiece) => {
+    const id = `${garagePiece.type}-${Date.now()}`;
+    setFurniture([
+      ...furniture,
+      { ...garagePiece, id, x: 10, y: 10, turns: 0 },
+    ]);
     setSelectedId(id);
   };
 
@@ -302,50 +311,55 @@ function RoomCanvas({ room, onChange, active, onSaveToGarage, inventory }) {
 
           {[...furniture]
             .sort(
-              (a, b) =>
-                (catalog[b.type].floor ? 1 : 0) -
-                (catalog[a.type].floor ? 1 : 0),
+              (pieceA, pieceB) =>
+                (catalog[pieceB.type].floor ? 1 : 0) -
+                (catalog[pieceA.type].floor ? 1 : 0),
             )
-            .map((f) => (
+            .map((piece) => (
               <polygon
-                key={f.id}
-                points={deskPoints(f)}
-                fill={catalog[f.type].color}
-                stroke={f.id === selectedId ? "var(--sage)" : "var(--text)"}
-                strokeWidth={f.id === selectedId ? 4 : 2}
+                key={piece.id}
+                points={piecePoints(piece)}
+                fill={catalog[piece.type].color}
+                stroke={piece.id === selectedId ? "var(--sage)" : "var(--text)"}
+                strokeWidth={piece.id === selectedId ? 4 : 2}
                 style={{
-                  cursor: f.locked
+                  cursor: piece.locked
                     ? "default"
-                    : dragId === f.id
+                    : dragId === piece.id
                       ? "grabbing"
                       : "grab",
                 }}
-                onPointerDown={(e) => {
-                  const m = toInches(e, e.currentTarget.ownerSVGElement);
-                  setGrab({ x: m.x - f.x, y: m.y - f.y });
-                  if (!f.locked) setDragId(f.id);
-                  setSelectedId(f.id);
+                onPointerDown={(event) => {
+                  const pointer = toInches(
+                    event,
+                    event.currentTarget.ownerSVGElement,
+                  );
+                  setGrab({ x: pointer.x - piece.x, y: pointer.y - piece.y });
+                  if (!piece.locked) setDragId(piece.id);
+                  setSelectedId(piece.id);
                 }}
                 onDoubleClick={() =>
-                  !f.locked &&
+                  !piece.locked &&
                   setFurniture(
-                    furniture.map((p) =>
-                      p.id === f.id ? { ...p, turns: (p.turns + 1) % 4 } : p,
+                    furniture.map((other) =>
+                      other.id === piece.id
+                        ? { ...other, turns: (other.turns + 1) % 4 }
+                        : other,
                     ),
                   )
                 }
               />
             ))}
           {furniture
-            .filter((f) => f.type === "bed")
-            .flatMap((f) =>
-              boxesOf(f, pillowsFor(f)).map((p, i) => (
+            .filter((piece) => piece.type === "bed")
+            .flatMap((bed) =>
+              boxesOf(bed, pillowsFor(bed)).map((pillow, index) => (
                 <rect
-                  key={f.id + i}
-                  x={px(p.x)}
-                  y={px(p.y)}
-                  width={p.w * SCALE}
-                  height={p.h * SCALE}
+                  key={bed.id + index}
+                  x={px(pillow.x)}
+                  y={px(pillow.y)}
+                  width={pillow.width * SCALE}
+                  height={pillow.height * SCALE}
                   rx={6}
                   fill="white"
                   stroke="var(--text)"
@@ -353,6 +367,26 @@ function RoomCanvas({ room, onChange, active, onSaveToGarage, inventory }) {
                 />
               )),
             )}
+
+          {/* Name label in the middle of each piece */}
+          {furniture.map((piece) => {
+            const shape = turnedShape(piece);
+            return (
+              <text
+                key={piece.id + "-label"}
+                x={px(piece.x + shape.width / 2)}
+                y={px(piece.y + shape.height / 2)}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize={11}
+                fontWeight={600}
+                fill="var(--text)"
+                style={{ pointerEvents: "none" }}
+              >
+                {piece.label ?? catalog[piece.type].label}
+              </text>
+            );
+          })}
 
           {dragged && (
             <g fontSize={12} fill="var(--text)">
@@ -364,25 +398,31 @@ function RoomCanvas({ room, onChange, active, onSaveToGarage, inventory }) {
               </text>
             </g>
           )}
-          {desk && (
+          {draggedPiece && (
             <g fontSize={12} fill="var(--text)" textAnchor="middle">
-              <text x={px(desk.x / 2)} y={px(desk.y + deskSize.h / 2)}>
-                ← {desk.x.toFixed(1)}"
+              <text
+                x={px(draggedPiece.x / 2)}
+                y={px(draggedPiece.y + draggedSize.height / 2)}
+              >
+                ← {draggedPiece.x.toFixed(1)}"
               </text>
               <text
-                x={px((desk.x + deskSize.w + width) / 2)}
-                y={px(desk.y + deskSize.h / 2)}
+                x={px((draggedPiece.x + draggedSize.width + width) / 2)}
+                y={px(draggedPiece.y + draggedSize.height / 2)}
               >
-                {(width - desk.x - deskSize.w).toFixed(1)}" →
-              </text>
-              <text x={px(desk.x + deskSize.w / 2)} y={px(desk.y / 2)}>
-                ↑ {desk.y.toFixed(1)}"
+                {(width - draggedPiece.x - draggedSize.width).toFixed(1)}" →
               </text>
               <text
-                x={px(desk.x + deskSize.w / 2)}
-                y={px((desk.y + deskSize.h + length) / 2)}
+                x={px(draggedPiece.x + draggedSize.width / 2)}
+                y={px(draggedPiece.y / 2)}
               >
-                ↓ {(length - desk.y - deskSize.h).toFixed(1)}"
+                ↑ {draggedPiece.y.toFixed(1)}"
+              </text>
+              <text
+                x={px(draggedPiece.x + draggedSize.width / 2)}
+                y={px((draggedPiece.y + draggedSize.height + length) / 2)}
+              >
+                ↓ {(length - draggedPiece.y - draggedSize.height).toFixed(1)}"
               </text>
             </g>
           )}

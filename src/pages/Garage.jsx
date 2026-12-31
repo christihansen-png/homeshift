@@ -21,8 +21,8 @@ function Garage({ inventory, onAdd, onRemove }) {
       length: catalog[type].length,
     });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = (event) => {
+    event.preventDefault();
     onAdd({
       ...catalog[form.type],
       // shape, color, depth, etc.
@@ -43,7 +43,7 @@ function Garage({ inventory, onAdd, onRemove }) {
       <form className="house-form" onSubmit={handleSubmit}>
         <label>
           Type{" "}
-          <select value={form.type} onChange={(e) => pickType(e.target.value)}>
+          <select value={form.type} onChange={(event) => pickType(event.target.value)}>
             {Object.entries(catalog).map(([key, item]) => (
               <option key={key} value={key}>
                 {item.label}
@@ -56,7 +56,7 @@ function Garage({ inventory, onAdd, onRemove }) {
           Name (optional)
           <input
             value={form.label}
-            onChange={(e) => setForm({ ...form, label: e.target.value })}
+            onChange={(event) => setForm({ ...form, label: event.target.value })}
             placeholder="e.g. Gray sofa"
           />
         </label>
@@ -68,7 +68,7 @@ function Garage({ inventory, onAdd, onRemove }) {
               type="number"
               min="1"
               value={form.width}
-              onChange={(e) => setForm({ ...form, width: e.target.value })}
+              onChange={(event) => setForm({ ...form, width: event.target.value })}
             />
           </label>
           <label>
@@ -77,7 +77,7 @@ function Garage({ inventory, onAdd, onRemove }) {
               type="number"
               min="1"
               value={form.length}
-              onChange={(e) => setForm({ ...form, length: e.target.value })}
+              onChange={(event) => setForm({ ...form, length: event.target.value })}
             />
           </label>
         </div>
@@ -96,13 +96,13 @@ function Garage({ inventory, onAdd, onRemove }) {
         </div>
       ) : (
         <ul className="garage-list">
-          {inventory.map((p) => (
-            <li key={p.id}>
+          {inventory.map((piece) => (
+            <li key={piece.id}>
               <span>
-                <strong>{p.label}</strong> •{catalog[p.type].label} • {p.width}"
-                X {p.length}"
+                <strong>{piece.label}</strong> •{catalog[piece.type].label} • {piece.width}"
+                X {piece.length}"
               </span>
-              <button type="button" onClick={() => onRemove(p.id)}>
+              <button type="button" onClick={() => onRemove(piece.id)}>
                 Remove
               </button>
             </li>

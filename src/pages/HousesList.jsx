@@ -15,8 +15,8 @@ function HousesList({ houses }) {
     <section className="page">
       <h2>All houses</h2>
       <div className="house-grid">
-       {houses.map((h) => (
-          <HouseCard key={h.id} house={h} />
+       {houses.map((house) => (
+          <HouseCard key={house.id} house={house} />
         ))}
         <Link to="/add-house" className="house-card add-card">
           + Add house

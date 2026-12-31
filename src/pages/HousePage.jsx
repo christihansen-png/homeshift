@@ -11,7 +11,7 @@ function HousePage({
   onDeleteRoom,
 }) {
   const { houseId } = useParams();
-  const house = houses.find((h) => h.id === houseId);
+  const house = houses.find((savedHouse) => savedHouse.id === houseId);
   const navigate = useNavigate();
 
   const [activeRoomId, setActiveRoomId] = useState(null);
@@ -54,10 +54,10 @@ function HousePage({
                 Room name{" "}
                 <input
                   defaultValue={room.name}
-                  onBlur={(e) =>
+                  onBlur={(event) =>
                     onRoomChange(house.id, {
                       ...room,
-                      name: e.target.value.trim() || room.name,
+                      name: event.target.value.trim() || room.name,
                     })
                   }
                 />
